@@ -292,10 +292,32 @@ input[type="range"]::-webkit-slider-runnable-track {
 <div class="mobile-cover-player" id="mobPlayerBox">
   <img src="cover.jpg?v=9" alt="SALGIR — Влюбился я" />
   <div class="mc-overlay"></div>
-  <div class="mc-gold-btn" aria-label="Слушать SALGIR — Влюбился я">
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="#0b0b0d" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg>
-    <iframe frameborder="0" allow="autoplay; clipboard-write" width="260" height="220" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
+  <div class="mc-gold-btn" id="mcGoldBtn" aria-label="Слушать SALGIR — Влюбился я">
+    <svg id="mcGoldPlay" width="28" height="28" viewBox="0 0 24 24" fill="#0b0b0d" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="mcGoldPause" width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d" style="display:none;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    <iframe id="mcGoldFrame" frameborder="0" allow="autoplay; clipboard-write" width="260" height="220" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
   </div>
+  <script>
+  (function() {
+    var playing = false;
+    var pPlay = document.getElementById('mcGoldPlay');
+    var pPause = document.getElementById('mcGoldPause');
+    var ifr = document.getElementById('mcGoldFrame');
+    function toggleIcon() {
+      playing = !playing;
+      if (pPlay) pPlay.style.display = playing ? 'none' : 'block';
+      if (pPause) pPause.style.display = playing ? 'block' : 'none';
+    }
+    window.addEventListener('blur', function() {
+      setTimeout(function() {
+        if (document.activeElement === ifr) {
+          toggleIcon();
+          window.focus();
+        }
+      }, 50);
+    });
+  })();
+  </script>
   <div class="mc-caption">
     <span class="mc-artist">SALGIR</span>
     <span class="mc-title">Влюбился я</span>
