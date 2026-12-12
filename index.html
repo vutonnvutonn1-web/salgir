@@ -157,7 +157,69 @@ input[type="range"]::-webkit-slider-runnable-track {
 </style>
 
 <style id="mobile-polish">
+  .mobile-cover-player { display: none; }
+  .desktop-ym-player { display: block; }
+
   @media (max-width: 760px) {
+    .desktop-ym-player { display: none !important; }
+    .mobile-cover-player {
+      display: block !important;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      text-decoration: none;
+    }
+    .mobile-cover-player img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mc-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,11,13,0.12) 0%, rgba(11,11,13,0.28) 50%, rgba(11,11,13,0.88) 100%);
+    }
+    .mc-play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #f2b96b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      padding-left: 3px;
+    }
+    .mc-caption {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mc-artist {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f2b96b;
+    }
+    .mc-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
     #platforms.platforms {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px !important;
@@ -172,7 +234,7 @@ input[type="range"]::-webkit-slider-runnable-track {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    }
+  }
 </style>
 
 </head>
@@ -209,7 +271,20 @@ input[type="range"]::-webkit-slider-runnable-track {
       <a style="padding:9px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#f4f4f6;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;" href="https://music.apple.com/us/album/%D0%B2%D0%BB%D1%8E%D0%B1%D0%B8%D0%BB%D1%81%D1%8F-%D1%8F-single/1854083518" target="_blank" rel="noopener">Apple Music &#8599;&#xFE0E;</a>
     </div>
   </div>
-  <a href="https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop&utm_medium=copy_link" target="_blank" rel="noopener" style="display:block;width:100%;height:260px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);background:url('cover.jpg?v=3') center/cover no-repeat;" title="Слушать SALGIR — «Влюбился я»"></a>
+  <div class="desktop-ym-player" style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);width:100%;">
+  <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
+</div>
+<a class="mobile-cover-player" href="https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop&utm_medium=copy_link" target="_blank" rel="noopener">
+  <img src="cover.jpg?v=4" alt="SALGIR — Влюбился я" />
+  <div class="mc-overlay"></div>
+  <div class="mc-play" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d"><path d="M8 5v14l11-7z"/></svg>
+  </div>
+  <div class="mc-caption">
+    <span class="mc-artist">SALGIR</span>
+    <span class="mc-title">Влюбился я</span>
+  </div>
+</a>
 </div>
 </section>
 
