@@ -184,57 +184,35 @@ input[type="range"]::-webkit-slider-runnable-track {
       inset: 0;
       background: linear-gradient(180deg, rgba(11,11,13,0.12) 0%, rgba(11,11,13,0.28) 50%, rgba(11,11,13,0.88) 100%);
     }
-            .mc-ym-row {
+                .mc-gold-btn {
       position: absolute;
       top: 48%;
       left: 50%;
       transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #f2b96b;
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(242, 185, 107, 0.45);
+      overflow: hidden;
       z-index: 3;
     }
-    .mc-circle {
-      position: relative;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .mc-circle-play {
-      width: 62px;
-      height: 62px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(242, 185, 107, 0.92);
-    }
-    .mc-circle-play iframe {
+    .mc-gold-btn iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
       border: none;
       width: 260px;
       height: 220px;
-      transform: scale(1.42);
+      transform: scale(1.55);
       transform-origin: 0 0;
-      margin-top: -238px;
-      margin-left: -34px;
-      display: block;
-    }
-    .mc-circle-like, .mc-circle-share {
-      width: 44px;
-      height: 44px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.22);
-    }
-    .mc-circle-like iframe {
-      border: none;
-      width: 260px;
-      height: 220px;
-      margin-top: -168px;
-      margin-left: -76px;
-      display: block;
-    }
-    .mc-circle-share iframe {
-      border: none;
-      width: 260px;
-      height: 220px;
-      margin-top: -168px;
-      margin-left: -128px;
-      display: block;
+      margin-top: -252px;
+      margin-left: -30px;
+      opacity: 0.015;
+      z-index: 4;
     }
     .mc-caption {
       position: absolute;
@@ -312,19 +290,17 @@ input[type="range"]::-webkit-slider-runnable-track {
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
 <div class="mobile-cover-player" id="mobPlayerBox">
-  <img src="cover.jpg?v=8" alt="SALGIR — Влюбился я" />
+  <img src="cover.jpg?v=9" alt="SALGIR — Влюбился я" />
   <div class="mc-overlay"></div>
-  <div class="mc-ym-row" aria-label="Управление треком">
-    <div class="mc-circle mc-circle-play">
-      <iframe frameborder="0" allow="autoplay; clipboard-write" width="260" height="220" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
-    </div>
-    <div class="mc-circle mc-circle-like">
-      <iframe frameborder="0" allow="clipboard-write" width="260" height="220" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
-    </div>
-    <div class="mc-circle mc-circle-share">
-      <iframe frameborder="0" allow="clipboard-write" width="260" height="220" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
-    </div>
+  <div class="mc-gold-btn" aria-label="Слушать SALGIR — Влюбился я">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="#0b0b0d" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg>
+    <iframe frameborder="0" allow="autoplay; clipboard-write" width="260" height="220" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
   </div>
+  <div class="mc-caption">
+    <span class="mc-artist">SALGIR</span>
+    <span class="mc-title">Влюбился я</span>
+  </div>
+</div>
   <div class="mc-caption">
     <span class="mc-artist">SALGIR</span>
     <span class="mc-title">Влюбился я</span>
