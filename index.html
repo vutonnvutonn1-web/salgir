@@ -381,25 +381,6 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
 <!-- Публикация: сохраните как index.html и загрузите в корень статического хостинга.
 Портрет hero-portrait.jpg положите рядом. Для персональных страниц замените поисковые URL
 в platforms; при наличии официального Telegram замените ссылку «Поделиться» на адрес канала. -->
-<!-- mobile_artist_links -->
-<script>
-(function() {
-  if (window.innerWidth <= 760) {
-    var map = {
-      'яндекс': 'https://music.yandex.ru/album/39240357?utm_source=web&utm_medium=copy_link',
-      'vk': 'https://vk.ru/audio-2001698928_144698928',
-      'spotify': 'https://open.spotify.com/artist/13lXhrH48TxH3oDG9jILSv',
-      'apple': 'https://music.apple.com/us/artist/salgir/1854083519'
-    };
-    document.querySelectorAll('#music a[target="_blank"], #platforms a[target="_blank"]').forEach(function(a) {
-      var t = (a.textContent || '').toLowerCase();
-      if (t.indexOf('яндекс') !== -1) a.href = map['яндекс'];
-      else if (t.indexOf('vk') !== -1) a.href = map['vk'];
-      else if (t.indexOf('spotify') !== -1) a.href = map['spotify'];
-      else if (t.indexOf('apple') !== -1) a.href = map['apple'];
-    });
-  }
-})();
-</script>
+
 </body>
 </html>
