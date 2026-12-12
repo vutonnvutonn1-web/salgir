@@ -157,11 +157,13 @@ input[type="range"]::-webkit-slider-runnable-track {
 </style>
 
 <style id="mobile-polish">
-  .mobile-cover-player { display: none; }
-  .desktop-ym-player, .desktop-only-meta { display: none !important; }
+  .desktop-ym-player { display: block !important; }
+  .mobile-cover-player { display: none !important; }
+  .hide-on-mobile { display: block; }
 
   @media (max-width: 760px) {
-    .desktop-ym-player, .desktop-only-meta { display: none !important; }
+    .desktop-ym-player { display: none !important; }
+    .hide-on-mobile { display: none !important; }
     .mobile-cover-player {
       display: block !important;
       position: relative;
@@ -170,7 +172,6 @@ input[type="range"]::-webkit-slider-runnable-track {
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.14);
-      text-decoration: none;
     }
     .mobile-cover-player img {
       width: 100%;
@@ -205,7 +206,7 @@ input[type="range"]::-webkit-slider-runnable-track {
       bottom: 18px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
     .mc-artist {
       font-size: 16px;
@@ -257,14 +258,12 @@ input[type="range"]::-webkit-slider-runnable-track {
 <div class="heroFoot"><span class="meta">SGR—01 &nbsp; / &nbsp; Artist archive</span><span class="meta">Studio series &nbsp; · &nbsp; Portrait plate 01</span></div>
 </section>
 
-<section class="block" id="music"><div class="secHead"><div class="desktop-only-meta"><p class="meta"><span class="gold">01 /</span> &nbsp; Audio archive</p><h2>Студийная полка<span class="gold">.</span></h2></div><span class="no">01 single &nbsp; / &nbsp; Vol. 001</span></div>
+<section class="block" id="music"><div class="secHead"><div><p class="meta"><span class="gold">01 /</span> &nbsp; Audio archive</p><h2>Студийная полка<span class="gold">.</span></h2></div><span class="no">01 single &nbsp; / &nbsp; Vol. 001</span></div>
 <div class="glass" style="border-radius:18px;padding:28px;display:grid;gap:22px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
     <div>
-        <p class="meta" style="margin:0 0 6px;"><span class="gold">01 /</span> &nbsp; FEATURED SINGLE</p>
-        <h3 style="margin:0 0 4px;font-size:22px;">SALGIR — «Влюбился я»</h3>
-        <p style="margin:0;color:var(--muted,#9898a6);font-size:13px;">Официальный релиз · Доступен на всех площадках</p>
-      </div>
+        <p class="meta" style="margin:0 0 6px;"><span class="gold">01 /</span> &nbsp; FEATURED SINGLE</p><div class="hide-on-mobile"><h3 style="margin:0 0 4px;font-size:22px;">SALGIR — «Влюбился я»</h3>
+        <p style="margin:0;color:var(--muted,#9898a6);font-size:13px;">Официальный релиз · Доступен на всех площадках</p></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:0;">
       <a style="padding:9px 14px;border-radius:8px;background:var(--gold,#f2b96b);color:#0b0b0d;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;" href="https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop&utm_medium=copy_link" target="_blank" rel="noopener">Яндекс Музыка &#8599;&#xFE0E;</a>
       <a style="padding:9px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#f4f4f6;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;" href="https://vk.ru/audio-2001698928_144698928" target="_blank" rel="noopener">VK Музыка &#8599;&#xFE0E;</a>
