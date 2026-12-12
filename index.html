@@ -161,7 +161,7 @@ input[type="range"]::-webkit-slider-runnable-track {
   .desktop-ym-player { display: block; }
 
   @media (max-width: 760px) {
-    .desktop-ym-player { display: none !important; }
+    .desktop-ym-player, .desktop-only-meta { display: none !important; }
     .mobile-cover-player {
       display: block !important;
       position: relative;
@@ -208,11 +208,12 @@ input[type="range"]::-webkit-slider-runnable-track {
       gap: 3px;
     }
     .mc-artist {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #f2b96b;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
     }
     .mc-title {
       font-size: 22px;
@@ -256,7 +257,7 @@ input[type="range"]::-webkit-slider-runnable-track {
 <div class="heroFoot"><span class="meta">SGR—01 &nbsp; / &nbsp; Artist archive</span><span class="meta">Studio series &nbsp; · &nbsp; Portrait plate 01</span></div>
 </section>
 
-<section class="block" id="music"><div class="secHead"><div><p class="meta"><span class="gold">01 /</span> &nbsp; Audio archive</p><h2>Студийная полка<span class="gold">.</span></h2></div><span class="no">01 single &nbsp; / &nbsp; Vol. 001</span></div>
+<section class="block" id="music"><div class="secHead"><div class="desktop-only-meta"><p class="meta"><span class="gold">01 /</span> &nbsp; Audio archive</p><h2>Студийная полка<span class="gold">.</span></h2></div><span class="no">01 single &nbsp; / &nbsp; Vol. 001</span></div>
 <div class="glass" style="border-radius:18px;padding:28px;display:grid;gap:22px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
     <div>
