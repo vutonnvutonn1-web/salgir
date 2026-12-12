@@ -275,30 +275,63 @@ input[type="range"]::-webkit-slider-runnable-track {
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
 <div class="mobile-cover-player" id="mobPlayerBox">
-  <div id="mobCoverView" onclick="startMobileTrack()" style="position:relative;width:100%;height:100%;cursor:pointer;">
-    <img src="cover.jpg?v=5" alt="SALGIR — Влюбился я" />
+  <div id="mobCoverView" onclick="toggleMobileTrack()" style="position:relative;width:100%;height:100%;cursor:pointer;">
+    <img src="cover.jpg?v=6" alt="SALGIR — Влюбился я" />
     <div class="mc-overlay"></div>
-    <div class="mc-play" role="button" aria-label="Слушать трек">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d"><path d="M8 5v14l11-7z"/></svg>
+    <div class="mc-play" id="mcPlayBtn" role="button" aria-label="Слушать трек">
+      <svg id="mcIconPlay" width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="mcIconPause" width="24" height="24" viewBox="0 0 24 24" fill="#0b0b0d" style="display:none;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
     </div>
     <div class="mc-caption">
       <span class="mc-artist">SALGIR</span>
       <span class="mc-title">Влюбился я</span>
     </div>
   </div>
-  <div id="mobIframeView" style="display:none;width:100%;height:100%;background:#121216;"></div>
+  <audio id="mobNativeAudio" src="track.mp3" preload="none"></audio>
+  <div id="mobMiniBar" style="display:none;background:#141418;border-top:1px solid rgba(255,255,255,0.1);height:78px;overflow:hidden;position:relative;">
+    <iframe id="mobYmFrame" frameborder="0" allow="autoplay; clipboard-write" style="border:none;width:100%;height:210px;margin-top:-126px;display:block;" width="100%" height="210" src=""></iframe>
+  </div>
 </div>
 <script>
-function startMobileTrack() {
+function toggleMobileTrack() {
+  var aud = document.getElementById('mobNativeAudio');
+  var pPlay = document.getElementById('mcIconPlay');
+  var pPause = document.getElementById('mcIconPause');
   var box = document.getElementById('mobPlayerBox');
   var cov = document.getElementById('mobCoverView');
-  var ifr = document.getElementById('mobIframeView');
-  if (!box || !cov || !ifr) return;
-  cov.style.display = 'none';
-  box.style.aspectRatio = 'auto';
-  box.style.height = '210px';
-  ifr.style.display = 'block';
-  ifr.innerHTML = '<iframe frameborder="0" allow="autoplay; clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>';
+  var bar = document.getElementById('mobMiniBar');
+  var ifr = document.getElementById('mobYmFrame');
+
+  // Если рядом лежит файл track.mp3 — играет мгновенно прямо поверх обложки!
+  if (aud && aud.canPlayType && !aud.error) {
+    if (!aud.paused) {
+      aud.pause();
+      pPlay.style.display = 'block';
+      pPause.style.display = 'none';
+      return;
+    }
+    var playPromise = aud.play();
+    if (playPromise !== undefined) {
+      playPromise.then(function() {
+        pPlay.style.display = 'none';
+        pPause.style.display = 'block';
+      }).catch(function() {
+        showMiniBar();
+      });
+      return;
+    }
+  }
+  showMiniBar();
+
+  function showMiniBar() {
+    if (bar.style.display === 'block') return;
+    box.style.aspectRatio = 'auto';
+    cov.style.height = '310px';
+    bar.style.display = 'block';
+    ifr.src = 'https://music.yandex.ru/iframe/track/145270479/39240357';
+    pPlay.style.display = 'none';
+    pPause.style.display = 'block';
+  }
 }
 </script>
 </div>
