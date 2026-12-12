@@ -158,7 +158,7 @@ input[type="range"]::-webkit-slider-runnable-track {
 
 <style id="mobile-polish">
   .mobile-cover-player { display: none; }
-  .desktop-ym-player { display: block; }
+  .desktop-ym-player, .desktop-only-meta { display: none !important; }
 
   @media (max-width: 760px) {
     .desktop-ym-player, .desktop-only-meta { display: none !important; }
@@ -275,17 +275,33 @@ input[type="range"]::-webkit-slider-runnable-track {
   <div class="desktop-ym-player" style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);width:100%;">
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
-<a class="mobile-cover-player" href="https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop&utm_medium=copy_link" target="_blank" rel="noopener">
-  <img src="cover.jpg?v=4" alt="SALGIR — Влюбился я" />
-  <div class="mc-overlay"></div>
-  <div class="mc-play" aria-hidden="true">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d"><path d="M8 5v14l11-7z"/></svg>
+<div class="mobile-cover-player" id="mobPlayerBox">
+  <div id="mobCoverView" onclick="startMobileTrack()" style="position:relative;width:100%;height:100%;cursor:pointer;">
+    <img src="cover.jpg?v=5" alt="SALGIR — Влюбился я" />
+    <div class="mc-overlay"></div>
+    <div class="mc-play" role="button" aria-label="Слушать трек">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+    <div class="mc-caption">
+      <span class="mc-artist">SALGIR</span>
+      <span class="mc-title">Влюбился я</span>
+    </div>
   </div>
-  <div class="mc-caption">
-    <span class="mc-artist">SALGIR</span>
-    <span class="mc-title">Влюбился я</span>
-  </div>
-</a>
+  <div id="mobIframeView" style="display:none;width:100%;height:100%;background:#121216;"></div>
+</div>
+<script>
+function startMobileTrack() {
+  var box = document.getElementById('mobPlayerBox');
+  var cov = document.getElementById('mobCoverView');
+  var ifr = document.getElementById('mobIframeView');
+  if (!box || !cov || !ifr) return;
+  cov.style.display = 'none';
+  box.style.aspectRatio = 'auto';
+  box.style.height = '210px';
+  ifr.style.display = 'block';
+  ifr.innerHTML = '<iframe frameborder="0" allow="autoplay; clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>';
+}
+</script>
 </div>
 </section>
 
