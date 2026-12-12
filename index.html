@@ -184,20 +184,27 @@ input[type="range"]::-webkit-slider-runnable-track {
       inset: 0;
       background: linear-gradient(180deg, rgba(11,11,13,0.12) 0%, rgba(11,11,13,0.28) 50%, rgba(11,11,13,0.88) 100%);
     }
-    .mc-play {
+        .mc-ym-center {
       position: absolute;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: #f2b96b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-      padding-left: 3px;
+      width: 162px;
+      height: 52px;
+      overflow: hidden;
+      border-radius: 26px;
+      transform: translate(-50%, -50%) scale(1.38);
+      transform-origin: center center;
+      z-index: 3;
+      mix-blend-mode: lighten;
+      opacity: 0.96;
+    }
+    .mc-ym-center iframe {
+      border: none;
+      width: 240px;
+      height: 210px;
+      margin-top: -143px;
+      margin-left: -14px;
+      display: block;
     }
     .mc-caption {
       position: absolute;
@@ -275,65 +282,16 @@ input[type="range"]::-webkit-slider-runnable-track {
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
 <div class="mobile-cover-player" id="mobPlayerBox">
-  <div id="mobCoverView" onclick="toggleMobileTrack()" style="position:relative;width:100%;height:100%;cursor:pointer;">
-    <img src="cover.jpg?v=6" alt="SALGIR — Влюбился я" />
-    <div class="mc-overlay"></div>
-    <div class="mc-play" id="mcPlayBtn" role="button" aria-label="Слушать трек">
-      <svg id="mcIconPlay" width="26" height="26" viewBox="0 0 24 24" fill="#0b0b0d"><path d="M8 5v14l11-7z"/></svg>
-      <svg id="mcIconPause" width="24" height="24" viewBox="0 0 24 24" fill="#0b0b0d" style="display:none;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-    </div>
-    <div class="mc-caption">
-      <span class="mc-artist">SALGIR</span>
-      <span class="mc-title">Влюбился я</span>
-    </div>
+  <img src="cover.jpg?v=7" alt="SALGIR — Влюбился я" />
+  <div class="mc-overlay"></div>
+  <div class="mc-ym-center" aria-label="Управление плеером">
+    <iframe frameborder="0" allow="autoplay; clipboard-write" width="210" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
   </div>
-  <audio id="mobNativeAudio" src="track.mp3" preload="none"></audio>
-  <div id="mobMiniBar" style="display:none;background:#141418;border-top:1px solid rgba(255,255,255,0.1);height:78px;overflow:hidden;position:relative;">
-    <iframe id="mobYmFrame" frameborder="0" allow="autoplay; clipboard-write" style="border:none;width:100%;height:210px;margin-top:-126px;display:block;" width="100%" height="210" src=""></iframe>
+  <div class="mc-caption">
+    <span class="mc-artist">SALGIR</span>
+    <span class="mc-title">Влюбился я</span>
   </div>
 </div>
-<script>
-function toggleMobileTrack() {
-  var aud = document.getElementById('mobNativeAudio');
-  var pPlay = document.getElementById('mcIconPlay');
-  var pPause = document.getElementById('mcIconPause');
-  var box = document.getElementById('mobPlayerBox');
-  var cov = document.getElementById('mobCoverView');
-  var bar = document.getElementById('mobMiniBar');
-  var ifr = document.getElementById('mobYmFrame');
-
-  // Если рядом лежит файл track.mp3 — играет мгновенно прямо поверх обложки!
-  if (aud && aud.canPlayType && !aud.error) {
-    if (!aud.paused) {
-      aud.pause();
-      pPlay.style.display = 'block';
-      pPause.style.display = 'none';
-      return;
-    }
-    var playPromise = aud.play();
-    if (playPromise !== undefined) {
-      playPromise.then(function() {
-        pPlay.style.display = 'none';
-        pPause.style.display = 'block';
-      }).catch(function() {
-        showMiniBar();
-      });
-      return;
-    }
-  }
-  showMiniBar();
-
-  function showMiniBar() {
-    if (bar.style.display === 'block') return;
-    box.style.aspectRatio = 'auto';
-    cov.style.height = '310px';
-    bar.style.display = 'block';
-    ifr.src = 'https://music.yandex.ru/iframe/track/145270479/39240357';
-    pPlay.style.display = 'none';
-    pPause.style.display = 'block';
-  }
-}
-</script>
 </div>
 </section>
 
