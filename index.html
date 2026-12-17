@@ -371,86 +371,79 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
-// === SALGIR Unified Native Audio Controller ===
-(function initUnifiedAudio(){
+// === SALGIR Clean Direct Audio Controller ===
+(function initCleanAudio(){
   const sgAudio = document.getElementById('sgAudio');
   const sgPlayBtn = document.getElementById('sgPlayBtn');
   if (!sgAudio || !sgPlayBtn) return;
 
-  function syncAllIcons(isPlaying) {
-    const icon = isPlaying ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
-    sgPlayBtn.innerHTML = icon;
-    document.querySelectorAll('#music button, #music [role="button"], .cover-play').forEach(b => {
-      if (b !== sgPlayBtn && !b.closest('#sgReleaseTabs') && !b.closest('#sgStudioPlayer')) {
-        if (/[▶►❚⏸]/.test(b.textContent || '') || b.classList.contains('cover-play')) {
-          b.innerHTML = icon;
-        }
-      }
-    });
+  // Заменяем кнопку на чистый клон, чтобы сбросить дубли старых addEventListener
+  const freshBtn = sgPlayBtn.cloneNode(true);
+  sgPlayBtn.parentNode.replaceChild(freshBtn, sgPlayBtn);
+
+  function setIcons(playing) {
+    const icon = playing ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
+    freshBtn.innerHTML = icon;
+    const topBtn = document.querySelector('#music .cover-play, #music figure button, #music [data-cover-play]');
+    if (topBtn) topBtn.innerHTML = icon;
+  }
+
+  function togglePlay(e) {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (sgAudio.paused) {
+      sgAudio.play().catch(() => {});
+    } else {
+      sgAudio.pause();
+    }
+  }
+
+  freshBtn.addEventListener('click', togglePlay);
+
+  // Привязываем верхнюю кнопку поверх обложки (ищем именно кнопку внутри карточки обложки)
+  const coverBox = document.querySelector('#music img')?.closest('div, figure, button');
+  if (coverBox) {
+    const topTarget = coverBox.matches('button') ? coverBox : coverBox.querySelector('button');
+    if (topTarget && topTarget !== freshBtn) {
+      const freshTop = topTarget.cloneNode(true);
+      topTarget.parentNode.replaceChild(freshTop, topTarget);
+      freshTop.addEventListener('click', togglePlay);
+    }
   }
 
   sgAudio.addEventListener('play', () => {
-    syncAllIcons(true);
+    setIcons(true);
     if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
-      if (typeof updateLockScreenMedia === 'function') {
+      try {
+        const absCover = new URL(document.querySelector('#music img')?.getAttribute('src') || 'cover.jpg?v=9', window.location.href).href;
         const titleEl = document.querySelector('#music h3');
         const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
-        updateLockScreenMedia({ title: cleanTitle || 'Влюбился я', cover: 'cover.jpg?v=9', vol: '01 SINGLE · VOL. 001' });
-      }
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: cleanTitle || 'Влюбился я',
+          artist: 'SALGIR',
+          album: 'SALGIR Studio',
+          artwork: [{ src: absCover, sizes: '512x512', type: 'image/jpeg' }]
+        });
+        navigator.mediaSession.playbackState = 'playing';
+        navigator.mediaSession.setActionHandler('play', () => sgAudio.play());
+        navigator.mediaSession.setActionHandler('pause', () => sgAudio.pause());
+      } catch (_) {}
     }
   });
 
   sgAudio.addEventListener('pause', () => {
-    syncAllIcons(false);
+    setIcons(false);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
     }
   });
 
   sgAudio.addEventListener('ended', () => {
-    syncAllIcons(false);
+    setIcons(false);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
     }
   });
-
-  // Перехватываем клик по верхней кнопке обложки до срабатывания старого скрипта
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button, [role="button"], .cover-play');
-    if (!btn || btn === sgPlayBtn || btn.closest('#sgStudioPlayer') || btn.closest('#sgReleaseTabs')) return;
-    const inMusicCover = btn.closest('#music') && (btn.classList.contains('cover-play') || btn.querySelector('img') || btn.closest('figure, .cover, .artwork') || /^[▶►❚⏸\s\uFE0E]+$/.test(btn.textContent || ''));
-    if (inMusicCover) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (sgAudio.paused) sgAudio.play(); else sgAudio.pause();
-    }
-  }, true);
 })();
-// === SALGIR LockScreen MediaSession API ===
-function updateLockScreenMedia(track) {
-  if (!('mediaSession' in navigator) || !track) return;
-  try {
-    const absCover = new URL(track.cover || 'cover.jpg?v=9', window.location.href).href;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title || 'Влюбился я',
-      artist: 'SALGIR',
-      album: (track.vol || 'SALGIR Studio').toUpperCase(),
-      artwork: [
-        { src: absCover, sizes: '512x512', type: 'image/jpeg' },
-        { src: absCover, sizes: '256x256', type: 'image/jpeg' }
-      ]
-    });
-    const sgAudio = document.getElementById('sgAudio');
-    const playBtn = document.getElementById('sgPlayBtn');
-    if (sgAudio) {
-      navigator.mediaSession.setActionHandler('play', () => { sgAudio.play(); if (playBtn) playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;'; });
-      navigator.mediaSession.setActionHandler('pause', () => { sgAudio.pause(); if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;'; });
-      navigator.mediaSession.setActionHandler('seekbackward', (d) => { sgAudio.currentTime = Math.max(0, sgAudio.currentTime - (d.seekOffset || 5)); });
-      navigator.mediaSession.setActionHandler('seekforward', (d) => { sgAudio.currentTime = Math.min(sgAudio.duration || 45, sgAudio.currentTime + (d.seekOffset || 5)); });
-    }
-  } catch (_) {}
-}
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -658,86 +651,79 @@ document.addEventListener('click', async function(e) {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
-// === SALGIR Unified Native Audio Controller ===
-(function initUnifiedAudio(){
+// === SALGIR Clean Direct Audio Controller ===
+(function initCleanAudio(){
   const sgAudio = document.getElementById('sgAudio');
   const sgPlayBtn = document.getElementById('sgPlayBtn');
   if (!sgAudio || !sgPlayBtn) return;
 
-  function syncAllIcons(isPlaying) {
-    const icon = isPlaying ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
-    sgPlayBtn.innerHTML = icon;
-    document.querySelectorAll('#music button, #music [role="button"], .cover-play').forEach(b => {
-      if (b !== sgPlayBtn && !b.closest('#sgReleaseTabs') && !b.closest('#sgStudioPlayer')) {
-        if (/[▶►❚⏸]/.test(b.textContent || '') || b.classList.contains('cover-play')) {
-          b.innerHTML = icon;
-        }
-      }
-    });
+  // Заменяем кнопку на чистый клон, чтобы сбросить дубли старых addEventListener
+  const freshBtn = sgPlayBtn.cloneNode(true);
+  sgPlayBtn.parentNode.replaceChild(freshBtn, sgPlayBtn);
+
+  function setIcons(playing) {
+    const icon = playing ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
+    freshBtn.innerHTML = icon;
+    const topBtn = document.querySelector('#music .cover-play, #music figure button, #music [data-cover-play]');
+    if (topBtn) topBtn.innerHTML = icon;
+  }
+
+  function togglePlay(e) {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (sgAudio.paused) {
+      sgAudio.play().catch(() => {});
+    } else {
+      sgAudio.pause();
+    }
+  }
+
+  freshBtn.addEventListener('click', togglePlay);
+
+  // Привязываем верхнюю кнопку поверх обложки (ищем именно кнопку внутри карточки обложки)
+  const coverBox = document.querySelector('#music img')?.closest('div, figure, button');
+  if (coverBox) {
+    const topTarget = coverBox.matches('button') ? coverBox : coverBox.querySelector('button');
+    if (topTarget && topTarget !== freshBtn) {
+      const freshTop = topTarget.cloneNode(true);
+      topTarget.parentNode.replaceChild(freshTop, topTarget);
+      freshTop.addEventListener('click', togglePlay);
+    }
   }
 
   sgAudio.addEventListener('play', () => {
-    syncAllIcons(true);
+    setIcons(true);
     if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
-      if (typeof updateLockScreenMedia === 'function') {
+      try {
+        const absCover = new URL(document.querySelector('#music img')?.getAttribute('src') || 'cover.jpg?v=9', window.location.href).href;
         const titleEl = document.querySelector('#music h3');
         const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
-        updateLockScreenMedia({ title: cleanTitle || 'Влюбился я', cover: 'cover.jpg?v=9', vol: '01 SINGLE · VOL. 001' });
-      }
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: cleanTitle || 'Влюбился я',
+          artist: 'SALGIR',
+          album: 'SALGIR Studio',
+          artwork: [{ src: absCover, sizes: '512x512', type: 'image/jpeg' }]
+        });
+        navigator.mediaSession.playbackState = 'playing';
+        navigator.mediaSession.setActionHandler('play', () => sgAudio.play());
+        navigator.mediaSession.setActionHandler('pause', () => sgAudio.pause());
+      } catch (_) {}
     }
   });
 
   sgAudio.addEventListener('pause', () => {
-    syncAllIcons(false);
+    setIcons(false);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
     }
   });
 
   sgAudio.addEventListener('ended', () => {
-    syncAllIcons(false);
+    setIcons(false);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
     }
   });
-
-  // Перехватываем клик по верхней кнопке обложки до срабатывания старого скрипта
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button, [role="button"], .cover-play');
-    if (!btn || btn === sgPlayBtn || btn.closest('#sgStudioPlayer') || btn.closest('#sgReleaseTabs')) return;
-    const inMusicCover = btn.closest('#music') && (btn.classList.contains('cover-play') || btn.querySelector('img') || btn.closest('figure, .cover, .artwork') || /^[▶►❚⏸\s\uFE0E]+$/.test(btn.textContent || ''));
-    if (inMusicCover) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (sgAudio.paused) sgAudio.play(); else sgAudio.pause();
-    }
-  }, true);
 })();
-// === SALGIR LockScreen MediaSession API ===
-function updateLockScreenMedia(track) {
-  if (!('mediaSession' in navigator) || !track) return;
-  try {
-    const absCover = new URL(track.cover || 'cover.jpg?v=9', window.location.href).href;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title || 'Влюбился я',
-      artist: 'SALGIR',
-      album: (track.vol || 'SALGIR Studio').toUpperCase(),
-      artwork: [
-        { src: absCover, sizes: '512x512', type: 'image/jpeg' },
-        { src: absCover, sizes: '256x256', type: 'image/jpeg' }
-      ]
-    });
-    const sgAudio = document.getElementById('sgAudio');
-    const playBtn = document.getElementById('sgPlayBtn');
-    if (sgAudio) {
-      navigator.mediaSession.setActionHandler('play', () => { sgAudio.play(); if (playBtn) playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;'; });
-      navigator.mediaSession.setActionHandler('pause', () => { sgAudio.pause(); if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;'; });
-      navigator.mediaSession.setActionHandler('seekbackward', (d) => { sgAudio.currentTime = Math.max(0, sgAudio.currentTime - (d.seekOffset || 5)); });
-      navigator.mediaSession.setActionHandler('seekforward', (d) => { sgAudio.currentTime = Math.min(sgAudio.duration || 45, sgAudio.currentTime + (d.seekOffset || 5)); });
-    }
-  } catch (_) {}
-}
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -1043,86 +1029,79 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
-// === SALGIR Unified Native Audio Controller ===
-(function initUnifiedAudio(){
+// === SALGIR Clean Direct Audio Controller ===
+(function initCleanAudio(){
   const sgAudio = document.getElementById('sgAudio');
   const sgPlayBtn = document.getElementById('sgPlayBtn');
   if (!sgAudio || !sgPlayBtn) return;
 
-  function syncAllIcons(isPlaying) {
-    const icon = isPlaying ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
-    sgPlayBtn.innerHTML = icon;
-    document.querySelectorAll('#music button, #music [role="button"], .cover-play').forEach(b => {
-      if (b !== sgPlayBtn && !b.closest('#sgReleaseTabs') && !b.closest('#sgStudioPlayer')) {
-        if (/[▶►❚⏸]/.test(b.textContent || '') || b.classList.contains('cover-play')) {
-          b.innerHTML = icon;
-        }
-      }
-    });
+  // Заменяем кнопку на чистый клон, чтобы сбросить дубли старых addEventListener
+  const freshBtn = sgPlayBtn.cloneNode(true);
+  sgPlayBtn.parentNode.replaceChild(freshBtn, sgPlayBtn);
+
+  function setIcons(playing) {
+    const icon = playing ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
+    freshBtn.innerHTML = icon;
+    const topBtn = document.querySelector('#music .cover-play, #music figure button, #music [data-cover-play]');
+    if (topBtn) topBtn.innerHTML = icon;
+  }
+
+  function togglePlay(e) {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (sgAudio.paused) {
+      sgAudio.play().catch(() => {});
+    } else {
+      sgAudio.pause();
+    }
+  }
+
+  freshBtn.addEventListener('click', togglePlay);
+
+  // Привязываем верхнюю кнопку поверх обложки (ищем именно кнопку внутри карточки обложки)
+  const coverBox = document.querySelector('#music img')?.closest('div, figure, button');
+  if (coverBox) {
+    const topTarget = coverBox.matches('button') ? coverBox : coverBox.querySelector('button');
+    if (topTarget && topTarget !== freshBtn) {
+      const freshTop = topTarget.cloneNode(true);
+      topTarget.parentNode.replaceChild(freshTop, topTarget);
+      freshTop.addEventListener('click', togglePlay);
+    }
   }
 
   sgAudio.addEventListener('play', () => {
-    syncAllIcons(true);
+    setIcons(true);
     if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
-      if (typeof updateLockScreenMedia === 'function') {
+      try {
+        const absCover = new URL(document.querySelector('#music img')?.getAttribute('src') || 'cover.jpg?v=9', window.location.href).href;
         const titleEl = document.querySelector('#music h3');
         const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
-        updateLockScreenMedia({ title: cleanTitle || 'Влюбился я', cover: 'cover.jpg?v=9', vol: '01 SINGLE · VOL. 001' });
-      }
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: cleanTitle || 'Влюбился я',
+          artist: 'SALGIR',
+          album: 'SALGIR Studio',
+          artwork: [{ src: absCover, sizes: '512x512', type: 'image/jpeg' }]
+        });
+        navigator.mediaSession.playbackState = 'playing';
+        navigator.mediaSession.setActionHandler('play', () => sgAudio.play());
+        navigator.mediaSession.setActionHandler('pause', () => sgAudio.pause());
+      } catch (_) {}
     }
   });
 
   sgAudio.addEventListener('pause', () => {
-    syncAllIcons(false);
+    setIcons(false);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
     }
   });
 
   sgAudio.addEventListener('ended', () => {
-    syncAllIcons(false);
+    setIcons(false);
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
     }
   });
-
-  // Перехватываем клик по верхней кнопке обложки до срабатывания старого скрипта
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button, [role="button"], .cover-play');
-    if (!btn || btn === sgPlayBtn || btn.closest('#sgStudioPlayer') || btn.closest('#sgReleaseTabs')) return;
-    const inMusicCover = btn.closest('#music') && (btn.classList.contains('cover-play') || btn.querySelector('img') || btn.closest('figure, .cover, .artwork') || /^[▶►❚⏸\s\uFE0E]+$/.test(btn.textContent || ''));
-    if (inMusicCover) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (sgAudio.paused) sgAudio.play(); else sgAudio.pause();
-    }
-  }, true);
 })();
-// === SALGIR LockScreen MediaSession API ===
-function updateLockScreenMedia(track) {
-  if (!('mediaSession' in navigator) || !track) return;
-  try {
-    const absCover = new URL(track.cover || 'cover.jpg?v=9', window.location.href).href;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title || 'Влюбился я',
-      artist: 'SALGIR',
-      album: (track.vol || 'SALGIR Studio').toUpperCase(),
-      artwork: [
-        { src: absCover, sizes: '512x512', type: 'image/jpeg' },
-        { src: absCover, sizes: '256x256', type: 'image/jpeg' }
-      ]
-    });
-    const sgAudio = document.getElementById('sgAudio');
-    const playBtn = document.getElementById('sgPlayBtn');
-    if (sgAudio) {
-      navigator.mediaSession.setActionHandler('play', () => { sgAudio.play(); if (playBtn) playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;'; });
-      navigator.mediaSession.setActionHandler('pause', () => { sgAudio.pause(); if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;'; });
-      navigator.mediaSession.setActionHandler('seekbackward', (d) => { sgAudio.currentTime = Math.max(0, sgAudio.currentTime - (d.seekOffset || 5)); });
-      navigator.mediaSession.setActionHandler('seekforward', (d) => { sgAudio.currentTime = Math.min(sgAudio.duration || 45, sgAudio.currentTime + (d.seekOffset || 5)); });
-    }
-  } catch (_) {}
-}
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
