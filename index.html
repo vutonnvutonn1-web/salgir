@@ -429,6 +429,41 @@ document.addEventListener('click', async function(e) {
     }
   }
 });
+// === SALGIR Direct Booking Form -> Telegram ===
+(function initBookingForm(){
+  const form = document.getElementById('sgBookingForm');
+  if(!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('sgBkSubmit');
+    const st = document.getElementById('sgBkStatus');
+    const kind = document.getElementById('sgBkType').value;
+    const name = document.getElementById('sgBkName').value.trim();
+    const contact = document.getElementById('sgBkContact').value.trim();
+    const msg = document.getElementById('sgBkMsg').value.trim();
+    if(!name || !contact || !msg) return;
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+    const text = '📩 Заявка с сайта SALGIR\n• Тема: ' + kind + '\n• От кого: ' + name + '\n• Контакт: ' + contact + '\n• Детали: ' + msg;
+    try {
+      const res = await fetch('https://telegram.org{botTok}/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: '8909081217', text: text })
+      });
+      if(res.ok) {
+        st.textContent = '✓ Заявка отправлена менеджменту SALGIR';
+        form.reset();
+      } else {
+        st.textContent = 'Ошибка отправки. Напишите напрямую в VK: vk.ru/salgirclub';
+      }
+    } catch(_) {
+      st.textContent = 'Ошибка сети. Напишите напрямую в VK: vk.ru/salgirclub';
+    }
+    btn.disabled = false;
+    btn.innerHTML = 'Отправить заявку &#8599;&#xFE0E;';
+  });
+})();
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
@@ -625,6 +660,41 @@ document.addEventListener('click', async function(e) {
     }
   }
 });
+// === SALGIR Direct Booking Form -> Telegram ===
+(function initBookingForm(){
+  const form = document.getElementById('sgBookingForm');
+  if(!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('sgBkSubmit');
+    const st = document.getElementById('sgBkStatus');
+    const kind = document.getElementById('sgBkType').value;
+    const name = document.getElementById('sgBkName').value.trim();
+    const contact = document.getElementById('sgBkContact').value.trim();
+    const msg = document.getElementById('sgBkMsg').value.trim();
+    if(!name || !contact || !msg) return;
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+    const text = '📩 Заявка с сайта SALGIR\n• Тема: ' + kind + '\n• От кого: ' + name + '\n• Контакт: ' + contact + '\n• Детали: ' + msg;
+    try {
+      const res = await fetch('https://telegram.org{botTok}/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: '8909081217', text: text })
+      });
+      if(res.ok) {
+        st.textContent = '✓ Заявка отправлена менеджменту SALGIR';
+        form.reset();
+      } else {
+        st.textContent = 'Ошибка отправки. Напишите напрямую в VK: vk.ru/salgirclub';
+      }
+    } catch(_) {
+      st.textContent = 'Ошибка сети. Напишите напрямую в VK: vk.ru/salgirclub';
+    }
+    btn.disabled = false;
+    btn.innerHTML = 'Отправить заявку &#8599;&#xFE0E;';
+  });
+})();
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
@@ -920,6 +990,41 @@ document.addEventListener('click', async function(e) {
     }
   }
 });
+// === SALGIR Direct Booking Form -> Telegram ===
+(function initBookingForm(){
+  const form = document.getElementById('sgBookingForm');
+  if(!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('sgBkSubmit');
+    const st = document.getElementById('sgBkStatus');
+    const kind = document.getElementById('sgBkType').value;
+    const name = document.getElementById('sgBkName').value.trim();
+    const contact = document.getElementById('sgBkContact').value.trim();
+    const msg = document.getElementById('sgBkMsg').value.trim();
+    if(!name || !contact || !msg) return;
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+    const text = '📩 Заявка с сайта SALGIR\n• Тема: ' + kind + '\n• От кого: ' + name + '\n• Контакт: ' + contact + '\n• Детали: ' + msg;
+    try {
+      const res = await fetch('https://telegram.org{botTok}/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: '8909081217', text: text })
+      });
+      if(res.ok) {
+        st.textContent = '✓ Заявка отправлена менеджменту SALGIR';
+        form.reset();
+      } else {
+        st.textContent = 'Ошибка отправки. Напишите напрямую в VK: vk.ru/salgirclub';
+      }
+    } catch(_) {
+      st.textContent = 'Ошибка сети. Напишите напрямую в VK: vk.ru/salgirclub';
+    }
+    btn.disabled = false;
+    btn.innerHTML = 'Отправить заявку &#8599;&#xFE0E;';
+  });
+})();
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
