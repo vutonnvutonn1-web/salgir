@@ -30,13 +30,68 @@ body{background:radial-gradient(circle at 50% 25%,#1e1811 0%,#080706 72%);color:
 <div style="font-size:11px;color:var(--muted);">SALGIR ANALOG ENGINE · 2026</div>
 <audio id="aud" loop playsinline src="../audio/vlyubilsya-ya.mp3"></audio>
 <script>
-const aud=document.getElementById('aud'),pBtn=document.getElementById('pBtn'),cBtn=document.getElementById('cBtn'),disc=document.getElementById('disc'),arm=document.getElementById('arm');let actx=null,nNode=null,cOn=false;function toggleCrackle(){if(!actx){const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const buf=actx.createBuffer(1,actx.sampleRate*3,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()<0.0025?(Math.random()*2-1)*0.45:(Math.random()*2-1)*0.008;nNode=actx.createBufferSource();nNode.buffer=buf;nNode.loop=true;const g=actx.createGain();g.gain.value=0.35;nNode.connect(g);g.connect(actx.destination);nNode.start();}if(actx.state==='suspended')actx.resume();cOn=!cOn;cBtn.classList.toggle('active',cOn);cBtn.textContent='Шум винила: '+(cOn?'ВКЛ':'ВЫКЛ');if(nNode)nNode.playbackRate.value=cOn?1:0.0001;}cBtn.onclick=toggleCrackle;pBtn.onclick=()=>{if(aud.paused){pBtn.innerHTML='&#10074;&#10074;&#xFE0E;';disc.classList.add('playing');arm.classList.add('on');aud.play().catch(()=>{});}else{aud.pause();pBtn.innerHTML='&#9654;&#xFE0E;';disc.classList.remove('playing');arm.classList.remove('on');}};
-const fmt=s=>!isFinite(s)?'00:00':String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
-function restartVinyl(){aud.currentTime=0;aud.play().catch(()=>{});}
-aud.addEventListener('ended',restartVinyl);
-setInterval(()=>{
-  const rt=document.getElementById('rTime');
-  if(rt)rt.textContent=fmt(aud.currentTime)+' / '+fmt(aud.duration||45);
-  if(disc.classList.contains('playing')&&aud.duration&&aud.currentTime>=aud.duration-0.4){restartVinyl();}
-},300);
-</script></body></html>
+const aud = document.getElementById('aud'), pBtn = document.getElementById('pBtn'), cBtn = document.getElementById('cBtn'), disc = document.getElementById('disc'), arm = document.getElementById('arm'), rt = document.getElementById('rTime');
+let actx = null, cGain = null, cOn = false;
+const fmt = s => !isFinite(s) ? '00:00' : String(Math.floor(s/60)).padStart(2,'0') + ':' + String(Math.floor(s%60)).padStart(2,'0');
+
+// Загружаем трек целиком в память (Blob), чтобы стриминг с GitHub Pages никогда не обрывался
+fetch('../audio/vlyubilsya-ya.mp3')
+  .then(r => r.blob())
+  .then(b => { aud.src = URL.createObjectURL(b); aud.load(); })
+  .catch(() => {});
+
+function syncCrackle(){
+  if(!cGain || !actx) return;
+  const activeSound = cOn && !aud.paused;
+  cGain.gain.setTargetAtTime(activeSound ? 0.32 : 0.0, actx.currentTime, 0.05);
+}
+
+function toggleCrackle(){
+  if(!actx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC();
+    const buf = actx.createBuffer(1, actx.sampleRate * 3, actx.sampleRate), d = buf.getChannelData(0);
+    for(let i = 0; i < d.length; i++) d[i] = Math.random() < 0.0025 ? (Math.random()*2 - 1)*0.45 : (Math.random()*2 - 1)*0.008;
+    const nNode = actx.createBufferSource();
+    nNode.buffer = buf; nNode.loop = true;
+    cGain = actx.createGain();
+    cGain.gain.value = 0;
+    nNode.connect(cGain); cGain.connect(actx.destination);
+    nNode.start();
+  }
+  if(actx.state === 'suspended') actx.resume();
+  cOn = !cOn;
+  cBtn.classList.toggle('active', cOn);
+  cBtn.textContent = 'Шум винила: ' + (cOn ? 'ВКЛ' : 'ВЫКЛ');
+  syncCrackle();
+}
+
+cBtn.onclick = toggleCrackle;
+
+pBtn.onclick = () => {
+  if(aud.paused){
+    pBtn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+    disc.classList.add('playing');
+    arm.classList.add('on');
+    aud.play().then(syncCrackle).catch(() => {});
+  } else {
+    aud.pause();
+    pBtn.innerHTML = '&#9654;&#xFE0E;';
+    disc.classList.remove('playing');
+    arm.classList.remove('on');
+    syncCrackle();
+  }
+};
+
+aud.addEventListener('ended', () => {
+  if(disc.classList.contains('playing')){
+    aud.currentTime = 0;
+    aud.play().catch(() => {});
+  }
+});
+
+setInterval(() => {
+  if(rt) rt.textContent = fmt(aud.currentTime) + ' / ' + fmt(aud.duration || 45);
+}, 250);
+</script>
+</body></html>
