@@ -306,6 +306,7 @@ img[src*="hero-portrait"] {
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
 <!-- SALGIR Studio WebAudio Player -->
+<div id="sgReleaseTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;"></div>
 <div id="sgStudioPlayer" style="margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(221,194,151,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
   <div style="display:flex;align-items:center;gap:12px;">
     <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:42px;height:42px;border-radius:50%;border:1px solid #ddc297;background:rgba(221,194,151,.14);color:#ddc297;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;" style="-webkit-appearance:none;appearance:none;font-family:sans-serif;">&#9654;&#xFE0E;</button>
@@ -316,6 +317,10 @@ img[src*="hero-portrait"] {
       </div>
       <canvas id="sgSpectrum" height="36" style="width:100%;height:36px;display:block;cursor:pointer;border-radius:6px;"></canvas>
     </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px;border-top:1px solid rgba(221,194,151,.14);">
+    <span id="sgVolBadge" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(221,194,151,.7);">01 SINGLE · VOL. 001</span>
+    <button id="sgShareBtn" type="button" style="-webkit-appearance:none;appearance:none;background:rgba(221,194,151,.12);border:1px solid rgba(221,194,151,.35);color:#ddc297;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8599;&#xFE0E; Поделиться Smart Link</button>
   </div>
   <audio id="sgAudio" preload="metadata" src="audio/vlyubilsya-ya.mp3"></audio>
 </div>
@@ -589,26 +594,31 @@ let films = [
         });
       }
     }
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get('track') || data.default_track;
-    const track = (data.tracks || []).find(t => t.slug === slug) || (data.tracks || [])[0];
-    if (track) {
-      if (params.get('track')) document.title = `SALGIR — «${track.title}»`;
+    const tracks = data.tracks || [];
+    let currentTrack = null;
+
+    function selectTrack(track, pushState = false) {
+      if (!track) return;
+      currentTrack = track;
+      document.title = `SALGIR — «${track.title}»`;
       const h3 = $('#music h3');
       if (h3) h3.textContent = `SALGIR — «${track.title}»`;
       const cov = $('#music img');
       if (cov && track.cover) cov.src = track.cover;
+      const volBadge = $('#sgVolBadge');
+      if (volBadge) volBadge.textContent = (track.vol || 'SINGLE').toUpperCase();
 
-      // Обновляем студийный аудио-плеер и подпись трека
       const sgAudio = $('#sgAudio');
       const sgLabel = $('#sgTrackLabel');
+      const playBtn = $('#sgPlayBtn');
       if (sgLabel) sgLabel.textContent = `STUDIO PREVIEW · ${track.title.toUpperCase()}`;
       if (sgAudio && track.audio && !sgAudio.src.endsWith(track.audio)) {
+        sgAudio.pause();
+        if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;';
         sgAudio.src = track.audio;
         sgAudio.load();
       }
 
-      // Авто-переключение ссылок площадок (Яндекс, VK, Spotify, Apple) под выбранный трек
       const links = track.links || {};
       document.querySelectorAll('a[href]').forEach(aEl => {
         const href = (aEl.getAttribute('href') || '').toLowerCase();
@@ -617,7 +627,58 @@ let films = [
         else if (links.spotify && href.includes('https://spotify.com')) aEl.href = links.spotify;
         else if (links.apple && href.includes('https://apple.com')) aEl.href = links.apple;
       });
+
+      document.querySelectorAll('#sgReleaseTabs button').forEach(b => {
+        const active = b.dataset.slug === track.slug;
+        b.style.background = active ? 'rgba(221,194,151,0.22)' : 'rgba(15,14,13,0.7)';
+        b.style.borderColor = active ? '#ddc297' : 'rgba(221,194,151,0.25)';
+        b.style.color = active ? '#fff' : '#ddc297';
+      });
+
+      if (pushState && window.history && window.history.replaceState) {
+        const nextUrl = `${window.location.pathname}?track=${encodeURIComponent(track.slug)}`;
+        window.history.replaceState({}, '', nextUrl);
+      }
     }
+
+    const tabsBox = $('#sgReleaseTabs');
+    if (tabsBox && tracks.length) {
+      tabsBox.replaceChildren();
+      tracks.forEach((t, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.dataset.slug = t.slug;
+        chip.textContent = `${pad(idx + 1)} · ${t.title}`;
+        chip.style.cssText = '-webkit-appearance:none;appearance:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(221,194,151,.25);background:rgba(15,14,13,.7);color:#ddc297;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;';
+        chip.onclick = () => selectTrack(t, true);
+        tabsBox.append(chip);
+      });
+    }
+
+    const shareBtn = $('#sgShareBtn');
+    if (shareBtn) {
+      shareBtn.onclick = async () => {
+        const t = currentTrack || tracks[0];
+        const shareUrl = t ? `${window.location.origin}${window.location.pathname}?track=${encodeURIComponent(t.slug)}` : window.location.href;
+        const shareTitle = t ? `SALGIR — «${t.title}»` : 'SALGIR';
+        if (navigator.share) {
+          try { await navigator.share({ title: shareTitle, text: `Слушать ${shareTitle} на всех площадках:`, url: shareUrl }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          const orig = shareBtn.innerHTML;
+          shareBtn.textContent = '✓ Ссылка скопирована';
+          setTimeout(() => { shareBtn.innerHTML = orig; }, 2200);
+        } catch (_) {
+          prompt('Скопируйте Smart Link:', shareUrl);
+        }
+      };
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('track') || data.default_track;
+    const initial = tracks.find(t => t.slug === slug) || tracks[0];
+    selectTrack(initial, false);
   } catch (e) { console.warn('releases.json:', e); }
 })();
 // Укажите src: "audio/track.mp3", cover: "covers/track.jpg" и свои названия.
