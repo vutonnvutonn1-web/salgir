@@ -308,7 +308,7 @@ img[src*="hero-portrait"] {
 <!-- SALGIR Studio WebAudio Player -->
 <div id="sgStudioPlayer" style="margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(221,194,151,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
   <div style="display:flex;align-items:center;gap:12px;">
-    <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:42px;height:42px;border-radius:50%;border:1px solid #ddc297;background:rgba(221,194,151,.14);color:#ddc297;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;">&#9654;</button>
+    <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:42px;height:42px;border-radius:50%;border:1px solid #ddc297;background:rgba(221,194,151,.14);color:#ddc297;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;" style="-webkit-appearance:none;appearance:none;font-family:sans-serif;">&#9654;&#xFE0E;</button>
     <div style="flex:1;min-width:0;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#ddc297;margin-bottom:4px;">
         <span id="sgTrackLabel">STUDIO PREVIEW · ВЛЮБИЛСЯ Я</span>
@@ -397,8 +397,8 @@ img[src*="hero-portrait"] {
   btn.addEventListener('click', async () => {
     setupAudio();
     if(actx && actx.state === 'suspended') await actx.resume();
-    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;'; draw(); }
-    else { audio.pause(); btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); }
+    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;&#xFE0E;'; draw(); }
+    else { audio.pause(); btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); }
   });
   cvs.addEventListener('click', (e) => {
     if(!audio.duration) return;
@@ -406,7 +406,7 @@ img[src*="hero-portrait"] {
     audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
     draw();
   });
-  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); });
+  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); });
   audio.addEventListener('loadedmetadata', draw);
   window.addEventListener('resize', draw);
   draw();
@@ -524,8 +524,8 @@ img[src*="hero-portrait"] {
   btn.addEventListener('click', async () => {
     setupAudio();
     if(actx && actx.state === 'suspended') await actx.resume();
-    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;'; draw(); }
-    else { audio.pause(); btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); }
+    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;&#xFE0E;'; draw(); }
+    else { audio.pause(); btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); }
   });
   cvs.addEventListener('click', (e) => {
     if(!audio.duration) return;
@@ -533,7 +533,7 @@ img[src*="hero-portrait"] {
     audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
     draw();
   });
-  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); });
+  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); });
   audio.addEventListener('loadedmetadata', draw);
   window.addEventListener('resize', draw);
   draw();
@@ -662,8 +662,8 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
   btn.addEventListener('click', async () => {
     setupAudio();
     if(actx && actx.state === 'suspended') await actx.resume();
-    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;'; draw(); }
-    else { audio.pause(); btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); }
+    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;&#xFE0E;'; draw(); }
+    else { audio.pause(); btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); }
   });
   cvs.addEventListener('click', (e) => {
     if(!audio.duration) return;
@@ -671,7 +671,7 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
     draw();
   });
-  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); });
+  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); });
   audio.addEventListener('loadedmetadata', draw);
   window.addEventListener('resize', draw);
   draw();
