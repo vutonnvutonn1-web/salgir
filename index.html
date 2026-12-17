@@ -22,7 +22,7 @@
 
 <style>
 
-:root{color-scheme:dark;--bg:#08080a;--fg:#f0ede7;--mut:#aaa7a1;--gold:#3d6e78;--line:#ffffff22;--wide:Unbounded,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+:root{color-scheme:dark;--bg:#08080a;--fg:#f0ede7;--mut:#aaa7a1;--gold:#cbbba8;--line:#ffffff22;--wide:Unbounded,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--fg);font:500 16px/1.6 Manrope,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}::selection{background:var(--gold);color:#111}.wrap{width:100%;max-width:none;padding:0;margin:0}header,.bar,.row,.links,.transport{display:flex;align-items:center}header{height:78px;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:2}.brand{font:900 1.2rem var(--wide);letter-spacing:-.09em}.brand i,.gold{color:var(--gold)}nav,.links,.transport{display:flex;gap:24px;align-items:center}.meta,nav,.tag,.no,.action,.pill{font:600 .68rem/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase}.meta,.no{color:var(--mut)}nav a:hover,.textlink:hover{color:var(--gold)}.pill{padding:7px 13px;border:1px solid var(--line);border-radius:30px}.dot{display:inline-block;background:var(--gold);width:7px;height:7px;border-radius:50%;margin-right:7px;box-shadow:0 0 14px #edbe7980}
 
@@ -42,12 +42,12 @@
 .lab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
 @media(max-width:900px){.lab-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.lab-grid{grid-template-columns:1fr}}
-.lab-card{display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:18px;background:rgba(18,16,13,.85);border:1px solid rgba(61,110,120,.22);text-decoration:none;color:#f5f0e8;transition:transform .2s,border-color .2s,background .2s}
-.lab-card:hover{transform:translateY(-3px);border-color:#3d6e78;background:rgba(61,110,120,.08)}
-.lab-tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#588d99;margin-bottom:6px}
-.lab-title{font-size:16px;font-weight:600;margin-bottom:6px;color:#eaf0f2}
+.lab-card{display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:18px;background:rgba(18,16,13,.85);border:1px solid rgba(203,187,168,.22);text-decoration:none;color:#f5f0e8;transition:transform .2s,border-color .2s,background .2s}
+.lab-card:hover{transform:translateY(-3px);border-color:#cbbba8;background:rgba(203,187,168,.08)}
+.lab-tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#cbbba8;margin-bottom:6px}
+.lab-title{font-size:16px;font-weight:600;margin-bottom:6px;color:#f3f2ef}
 .lab-desc{font-size:12px;line-height:1.45;color:rgba(245,240,232,.62);margin-bottom:14px}
-.lab-go{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#588d99}
+.lab-go{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e2d7c9}
 
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.038;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.045;background-image:radial-gradient(rgba(220,232,248,.18) 1px,transparent 0);background-size:3px 3px;}
@@ -603,15 +603,15 @@ img[src*="hero-portrait"] {
 
 <div id="sgReleaseTabs" style="position:relative;z-index:20;pointer-events:auto;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;"></div>
 
-<div id="sgStudioPlayer" style="position:relative;z-index:20;pointer-events:auto;margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(61,110,120,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
+<div id="sgStudioPlayer" style="position:relative;z-index:20;pointer-events:auto;margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(203,187,168,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
 
   <div style="display:flex;align-items:center;gap:12px;">
 
-    <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:46px;height:46px;border-radius:50%;border:1px solid #3d6e78;background:rgba(61,110,120,.18);color:#3d6e78;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-appearance:none;appearance:none;touch-action:manipulation;">&#9654;&#xFE0E;</button>
+    <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:46px;height:46px;border-radius:50%;border:1px solid #cbbba8;background:rgba(203,187,168,.18);color:#cbbba8;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-appearance:none;appearance:none;touch-action:manipulation;">&#9654;&#xFE0E;</button>
 
     <div style="flex:1;min-width:0;">
 
-      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#3d6e78;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#cbbba8;margin-bottom:4px;">
 
         <span id="sgTrackLabel">STUDIO PREVIEW · ВЛЮБИЛСЯ Я</span>
 
@@ -625,21 +625,21 @@ img[src*="hero-portrait"] {
 
   </div>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px;border-top:1px solid rgba(61,110,120,.14);">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px;border-top:1px solid rgba(203,187,168,.14);">
 
-    <span id="sgVolBadge" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(61,110,120,.7);">01 SINGLE · VOL. 001</span>
+    <span id="sgVolBadge" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(203,187,168,.7);">01 SINGLE · VOL. 001</span>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
 
-      <button id="sgLyricsBtn" type="button" style="-webkit-appearance:none;appearance:none;background:transparent;border:1px solid rgba(61,110,120,.3);color:#3d6e78;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8801;&#xFE0E; Текст</button>
+      <button id="sgLyricsBtn" type="button" style="-webkit-appearance:none;appearance:none;background:transparent;border:1px solid rgba(203,187,168,.3);color:#cbbba8;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8801;&#xFE0E; Текст</button>
 
-      <button id="sgShareBtn" type="button" style="-webkit-appearance:none;appearance:none;background:rgba(61,110,120,.12);border:1px solid rgba(61,110,120,.35);color:#3d6e78;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8599;&#xFE0E; Поделиться Smart Link</button>
+      <button id="sgShareBtn" type="button" style="-webkit-appearance:none;appearance:none;background:rgba(203,187,168,.12);border:1px solid rgba(203,187,168,.35);color:#cbbba8;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8599;&#xFE0E; Поделиться Smart Link</button>
 
     </div>
 
   </div>
 
-  <div id="sgLyricsBox" style="display:none;margin-top:6px;padding:12px 14px;border-radius:10px;background:rgba(8,8,10,.75);border:1px solid rgba(61,110,120,.18);max-height:210px;overflow-y:auto;font-size:13px;line-height:1.6;color:rgba(245,240,232,.88);white-space:pre-line;"></div>
+  <div id="sgLyricsBox" style="display:none;margin-top:6px;padding:12px 14px;border-radius:10px;background:rgba(8,8,10,.75);border:1px solid rgba(203,187,168,.18);max-height:210px;overflow-y:auto;font-size:13px;line-height:1.6;color:rgba(245,240,232,.88);white-space:pre-line;"></div>
 
   <audio id="sgAudio" preload="metadata" src="audio/vlyubilsya-ya.mp3"></audio>
 
@@ -769,7 +769,7 @@ img[src*="hero-portrait"] {
 
 <section class="block" id="about"><div class="story"><div><p class="meta"><span class="gold">05 /</span> &nbsp; Bio & press</p><h2>О SALGIR<span class="gold">.</span></h2></div><div><p class="quote">«Если голосу тесно в бите — убираю дорожку, а не слово».</p><p class="bodycopy">Я собираю песню с двух сторон: как автор, которому есть что сказать, и как продюсер, который знает цену паузе. В куплете мне важен вес согласных. В припеве — мелодия, которую можно напеть без инструментала. Между ними остаётся место для слушателя: не обязательно прожить мою ночь, чтобы узнать в ней свою.</p></div></div><div id="sgEpkBox" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
 
-  <a href="SALGIR_EPK.zip" download="SALGIR_EPK.zip" style="display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid rgba(61,110,120,.45);border-radius:999px;background:rgba(61,110,120,.1);color:#3d6e78;text-decoration:none;font-size:13px;letter-spacing:.05em;text-transform:uppercase;">&#8595; Скачать Press Kit (EPK · ZIP)</a>
+  <a href="SALGIR_EPK.zip" download="SALGIR_EPK.zip" style="display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid rgba(203,187,168,.45);border-radius:999px;background:rgba(203,187,168,.1);color:#cbbba8;text-decoration:none;font-size:13px;letter-spacing:.05em;text-transform:uppercase;">&#8595; Скачать Press Kit (EPK · ZIP)</a>
 
   <span style="font-size:12px;opacity:.65;">Портрет · Обложка · Превью трека · Пресс-релиз</span>
 
@@ -789,9 +789,9 @@ img[src*="hero-portrait"] {
 
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
 
-    <button type="submit" class="action" style="cursor:pointer;border:1px solid rgba(61,110,120,.45);background:rgba(61,110,120,.12);color:#ffffff">Отправить заявку &#8594;</button>
+    <button type="submit" class="action" style="cursor:pointer;border:1px solid rgba(203,187,168,.45);background:rgba(203,187,168,.12);color:#070708">Отправить заявку &#8594;</button>
 
-    <span id="salgirLeadStatus" class="meta" style="color:#3d6e78"></span>
+    <span id="salgirLeadStatus" class="meta" style="color:#cbbba8"></span>
 
   </div>
 
@@ -827,7 +827,7 @@ img[src*="hero-portrait"] {
 document.addEventListener('pointermove', e => {
   document.querySelectorAll('.lab-card, .card, .contact').forEach(el => {
     const r = el.getBoundingClientRect();
-    el.style.backgroundImage = `radial-gradient(320px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(61,110,120,0.11), transparent 70%)`;
+    el.style.backgroundImage = `radial-gradient(320px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(218,222,230,0.075), transparent 70%)`;
   });
 });
 </script>
@@ -864,7 +864,7 @@ document.addEventListener('pointermove', e => {
       e.preventDefault(); e.stopPropagation();
       const open = bx.style.display === 'block';
       bx.style.display = open ? 'none' : 'block';
-      lb.style.background = open ? 'transparent' : 'rgba(61,110,120,0.25)';
+      lb.style.background = open ? 'transparent' : 'rgba(203,187,168,0.25)';
     };
   }
 
@@ -876,16 +876,16 @@ document.addEventListener('pointermove', e => {
       let ov = document.getElementById('sgShareOverlay'); if(ov) ov.remove();
       ov = document.createElement('div'); ov.id = 'sgShareOverlay';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.84);display:flex;align-items:center;justify-content:center;padding:20px;';
-      ov.innerHTML = `<div style="width:100%;max-width:340px;background:#0c1113;border:1px solid #3d6e78;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px #000;">
+      ov.innerHTML = `<div style="width:100%;max-width:340px;background:#101012;border:1px solid #cbbba8;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px #000;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <span style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#3d6e78;">Поделиться релизом</span>
-          <button type="button" id="sgCloseShare" style="background:none;border:none;color:#3d6e78;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px;">✕</button>
+          <span style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#cbbba8;">Поделиться релизом</span>
+          <button type="button" id="sgCloseShare" style="background:none;border:none;color:#cbbba8;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px;">✕</button>
         </div>
         <div style="display:grid;gap:9px;">
-          <a href="https://t.me/share/url?url=${encU}&text=${encT}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(61,110,120,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(61,110,120,.08);">Telegram</a>
-          <a href="https://vk.com/share.php?url=${encU}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(61,110,120,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(61,110,120,.08);">ВКонтакте</a>
-          <a href="https://api.whatsapp.com/send?text=${encT}%20${encU}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(61,110,120,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(61,110,120,.08);">WhatsApp</a>
-          <button type="button" id="sgCopyRawBtn" style="padding:11px;border-radius:10px;background:#3d6e78;border:none;color:#ffffff;font-weight:600;font-size:13px;cursor:pointer;">Скопировать ссылку</button>
+          <a href="https://t.me/share/url?url=${encU}&text=${encT}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(203,187,168,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(203,187,168,.08);">Telegram</a>
+          <a href="https://vk.com/share.php?url=${encU}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(203,187,168,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(203,187,168,.08);">ВКонтакте</a>
+          <a href="https://api.whatsapp.com/send?text=${encT}%20${encU}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(203,187,168,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(203,187,168,.08);">WhatsApp</a>
+          <button type="button" id="sgCopyRawBtn" style="padding:11px;border-radius:10px;background:#cbbba8;border:none;color:#070708;font-weight:600;font-size:13px;cursor:pointer;">Скопировать ссылку</button>
         </div>
       </div>`;
       document.body.appendChild(ov);
@@ -933,7 +933,7 @@ document.addEventListener('pointermove', e => {
           v = Math.max(0.10, Math.pow(arr[bin] / 255, 0.78));
         }
         const bh = Math.max(3, Math.min(1, v) * (h - 4));
-        c2.fillStyle = (i / bars) <= prog ? 'rgba(61,110,120,0.95)' : 'rgba(61,110,120,0.28)';
+        c2.fillStyle = (i / bars) <= prog ? 'rgba(203,187,168,0.95)' : 'rgba(203,187,168,0.28)';
         c2.fillRect(i * step + 1, h - bh, Math.max(2, step - 2), bh);
       }
       if(timeLbl) timeLbl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration || 45);
