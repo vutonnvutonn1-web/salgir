@@ -45,12 +45,21 @@
 .lab-card{display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:18px;background:rgba(18,16,13,.85);border:1px solid rgba(203,187,168,.22);text-decoration:none;color:#f5f0e8;transition:transform .2s,border-color .2s,background .2s}
 .lab-card:hover{transform:translateY(-3px);border-color:#cbbba8;background:rgba(203,187,168,.08)}
 .lab-tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#cbbba8;margin-bottom:6px}
-.lab-title{font-size:16px;font-weight:600;margin-bottom:6px;color:#f3f2ef}
+.lab-title{font-size:16px;font-weight:600;margin-bottom:6px;color:#f5f6f8}
 .lab-desc{font-size:12px;line-height:1.45;color:rgba(245,240,232,.62);margin-bottom:14px}
 .lab-go{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#e2d7c9}
 
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.038;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.045;background-image:radial-gradient(rgba(220,232,248,.18) 1px,transparent 0);background-size:3px 3px;}
+
+body{background:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(203,187,168,0.13) 0%, rgba(16,18,24,0.4) 45%, #060608 100%) fixed !important;}
+.hero{position:relative;}
+.hero::after{content:"";position:absolute;top:8%;right:6%;width:340px;height:340px;background:radial-gradient(circle, rgba(203,187,168,0.16) 0%, rgba(140,155,180,0.06) 45%, transparent 72%);filter:blur(32px);pointer-events:none;z-index:0;}
+.lab-card,.card,.contact{background:linear-gradient(165deg, rgba(26,27,32,0.78) 0%, rgba(11,11,14,0.92) 100%) !important;border:1px solid rgba(228,232,240,0.14) !important;border-top-color:rgba(228,232,240,0.28) !important;box-shadow:0 18px 40px rgba(0,0,0,0.65) !important;}
+.lab-card:hover{border-color:#e4e8f0 !important;box-shadow:0 22px 48px rgba(203,187,168,0.14) !important;}
+.lab-title{color:#f5f6f8 !important;}
+.lab-tag{color:#cbbba8 !important;}
+.lab-go{color:#e4e8f0 !important;font-weight:600;}
 </style>
 
 
