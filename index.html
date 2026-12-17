@@ -789,9 +789,9 @@ img[src*="hero-portrait"] {
 
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
 
-    <button type="submit" class="action" style="cursor:pointer;border:1px solid rgba(221,184,94,.45);background:rgba(221,184,94,.12);color:#c6d2e1">Отправить заявку &#8594;</button>
+    <button type="submit" class="action" style="cursor:pointer;border:1px solid rgba(184,200,222,.45);background:rgba(184,200,222,.12);color:#07080a">Отправить заявку &#8594;</button>
 
-    <span id="salgirLeadStatus" class="meta" style="color:#ddb85e"></span>
+    <span id="salgirLeadStatus" class="meta" style="color:#c6d2e1"></span>
 
   </div>
 
@@ -827,7 +827,7 @@ img[src*="hero-portrait"] {
 document.addEventListener('pointermove', e => {
   document.querySelectorAll('.lab-card, .card, .contact').forEach(el => {
     const r = el.getBoundingClientRect();
-    el.style.backgroundImage = `radial-gradient(320px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(198,210,225,0.11), transparent 70%)`;
+    el.style.backgroundImage = `radial-gradient(320px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(198,210,225,0.055), transparent 70%)`;
   });
 });
 </script>
