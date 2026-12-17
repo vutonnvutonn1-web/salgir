@@ -371,6 +371,27 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR Route Top Cover Play Button to Native Audio ===
+(function routeTopCoverButton(){
+  const sgAudio = document.getElementById('sgAudio');
+  const sgPlayBtn = document.getElementById('sgPlayBtn');
+  if (!sgAudio || !sgPlayBtn) return;
+
+  // Ищем верхнюю кнопку воспроизведения в секции #music (кроме самого #sgPlayBtn)
+  const musicSec = document.getElementById('music');
+  if (!musicSec) return;
+
+  musicSec.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, [role="button"], .play-btn, .cover-play');
+    if (!btn || btn.id === 'sgPlayBtn' || btn.closest('#sgStudioPlayer') || btn.closest('#sgReleaseTabs')) return;
+    // Если кнопка находится поверх обложки или содержит символ Play/Pause
+    if (btn.querySelector('img') || btn.closest('figure, .cover, .artwork') || /[▶►❚⏸]/.test(btn.textContent || '')) {
+      e.preventDefault();
+      e.stopPropagation();
+      sgPlayBtn.click();
+    }
+  }, true);
+})();
 // === SALGIR Audio State & LockScreen Sync ===
 (function bindAudioStateSync(){
   const sgAudio = document.getElementById('sgAudio');
@@ -635,6 +656,27 @@ document.addEventListener('click', async function(e) {
     lBox.style.display = open ? 'none' : 'block';
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
+})();
+// === SALGIR Route Top Cover Play Button to Native Audio ===
+(function routeTopCoverButton(){
+  const sgAudio = document.getElementById('sgAudio');
+  const sgPlayBtn = document.getElementById('sgPlayBtn');
+  if (!sgAudio || !sgPlayBtn) return;
+
+  // Ищем верхнюю кнопку воспроизведения в секции #music (кроме самого #sgPlayBtn)
+  const musicSec = document.getElementById('music');
+  if (!musicSec) return;
+
+  musicSec.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, [role="button"], .play-btn, .cover-play');
+    if (!btn || btn.id === 'sgPlayBtn' || btn.closest('#sgStudioPlayer') || btn.closest('#sgReleaseTabs')) return;
+    // Если кнопка находится поверх обложки или содержит символ Play/Pause
+    if (btn.querySelector('img') || btn.closest('figure, .cover, .artwork') || /[▶►❚⏸]/.test(btn.textContent || '')) {
+      e.preventDefault();
+      e.stopPropagation();
+      sgPlayBtn.click();
+    }
+  }, true);
 })();
 // === SALGIR Audio State & LockScreen Sync ===
 (function bindAudioStateSync(){
@@ -998,6 +1040,27 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     lBox.style.display = open ? 'none' : 'block';
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
+})();
+// === SALGIR Route Top Cover Play Button to Native Audio ===
+(function routeTopCoverButton(){
+  const sgAudio = document.getElementById('sgAudio');
+  const sgPlayBtn = document.getElementById('sgPlayBtn');
+  if (!sgAudio || !sgPlayBtn) return;
+
+  // Ищем верхнюю кнопку воспроизведения в секции #music (кроме самого #sgPlayBtn)
+  const musicSec = document.getElementById('music');
+  if (!musicSec) return;
+
+  musicSec.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, [role="button"], .play-btn, .cover-play');
+    if (!btn || btn.id === 'sgPlayBtn' || btn.closest('#sgStudioPlayer') || btn.closest('#sgReleaseTabs')) return;
+    // Если кнопка находится поверх обложки или содержит символ Play/Pause
+    if (btn.querySelector('img') || btn.closest('figure, .cover, .artwork') || /[▶►❚⏸]/.test(btn.textContent || '')) {
+      e.preventDefault();
+      e.stopPropagation();
+      sgPlayBtn.click();
+    }
+  }, true);
 })();
 // === SALGIR Audio State & LockScreen Sync ===
 (function bindAudioStateSync(){
