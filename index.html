@@ -887,16 +887,23 @@ img[src*="hero-portrait"] {
     function stopLoop(){ if(raf){ cancelAnimationFrame(raf); raf = 0; } drawFrame(); }
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    btn.style.touchAction = 'manipulation';
+    let lastTap = 0;
     btn.onclick = function(e){
       e.preventDefault(); e.stopPropagation();
+      const now = Date.now();
+      if(now - lastTap < 260) return;
+      lastTap = now;
       if(audio.paused){
-        audio.play().catch(()=>{});
+        btn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+        audio.play().catch(()=>{ btn.innerHTML = '&#9654;&#xFE0E;'; });
         if(!isIOS){
           initFFT();
           if(actx && actx.state === 'suspended') actx.resume().catch(()=>{});
         }
       } else {
         audio.pause();
+        btn.innerHTML = '&#9654;&#xFE0E;';
       }
     };
 
