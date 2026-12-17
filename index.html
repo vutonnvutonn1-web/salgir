@@ -271,6 +271,9 @@ input[type="range"]::-webkit-slider-runnable-track {
 </script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0c0b">
+<style id="sgCleanFix">
+#platforms, .platforms, [data-platforms] { display: none !important; }
+</style>
 </head>
 <body>
 <a class="skip action primary" href="#music">К плееру</a>
@@ -318,7 +321,7 @@ input[type="range"]::-webkit-slider-runnable-track {
       <canvas id="sgSpectrum" height="36" style="width:100%;height:36px;display:block;cursor:pointer;border-radius:6px;"></canvas>
     </div>
   </div>
-  <audio id="sgAudio" preload="metadata" crossorigin="anonymous" src="audio/vlyubilsya-ya.mp3"></audio>
+  <audio id="sgAudio" preload="metadata" src="audio/vlyubilsya-ya.mp3"></audio>
 </div>
 <div class="mobile-cover-player" id="mobPlayerBox">
   <img src="cover.jpg?v=9" alt="SALGIR — Влюбился я" />
@@ -371,7 +374,7 @@ input[type="range"]::-webkit-slider-runnable-track {
     actx = new AC();
     const src = actx.createMediaElementSource(audio);
     analyser = actx.createAnalyser();
-    analyser.fftSize = 128;
+    analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78;
     dataArr = new Uint8Array(analyser.frequencyBinCount);
     src.connect(analyser);
     analyser.connect(actx.destination);
@@ -385,7 +388,7 @@ input[type="range"]::-webkit-slider-runnable-track {
     const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
     if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
     for(let i=0; i<bars; i++){
-      const val = (analyser && !audio.paused) ? (dataArr[i] / 255) : (0.12 + 0.08 * Math.sin(i * 0.45));
+      const bin = Math.min(72, Math.floor(Math.pow(i / bars, 1.35) * 68) + 1); const raw = (analyser && !audio.paused) ? (dataArr[bin] / 255) : 0; const val = (analyser && !audio.paused) ? Math.pow(raw, 0.75) : (0.14 + 0.09 * Math.sin(i * 0.45));
       const bh = Math.max(3, val * (h - 4));
       const x = i * step + 1;
       const played = (i / bars) <= prog;
@@ -498,7 +501,7 @@ input[type="range"]::-webkit-slider-runnable-track {
     actx = new AC();
     const src = actx.createMediaElementSource(audio);
     analyser = actx.createAnalyser();
-    analyser.fftSize = 128;
+    analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78;
     dataArr = new Uint8Array(analyser.frequencyBinCount);
     src.connect(analyser);
     analyser.connect(actx.destination);
@@ -512,7 +515,7 @@ input[type="range"]::-webkit-slider-runnable-track {
     const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
     if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
     for(let i=0; i<bars; i++){
-      const val = (analyser && !audio.paused) ? (dataArr[i] / 255) : (0.12 + 0.08 * Math.sin(i * 0.45));
+      const bin = Math.min(72, Math.floor(Math.pow(i / bars, 1.35) * 68) + 1); const raw = (analyser && !audio.paused) ? (dataArr[bin] / 255) : 0; const val = (analyser && !audio.paused) ? Math.pow(raw, 0.75) : (0.14 + 0.09 * Math.sin(i * 0.45));
       const bh = Math.max(3, val * (h - 4));
       const x = i * step + 1;
       const played = (i / bars) <= prog;
@@ -637,7 +640,7 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     actx = new AC();
     const src = actx.createMediaElementSource(audio);
     analyser = actx.createAnalyser();
-    analyser.fftSize = 128;
+    analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78;
     dataArr = new Uint8Array(analyser.frequencyBinCount);
     src.connect(analyser);
     analyser.connect(actx.destination);
@@ -651,7 +654,7 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
     if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
     for(let i=0; i<bars; i++){
-      const val = (analyser && !audio.paused) ? (dataArr[i] / 255) : (0.12 + 0.08 * Math.sin(i * 0.45));
+      const bin = Math.min(72, Math.floor(Math.pow(i / bars, 1.35) * 68) + 1); const raw = (analyser && !audio.paused) ? (dataArr[bin] / 255) : 0; const val = (analyser && !audio.paused) ? Math.pow(raw, 0.75) : (0.14 + 0.09 * Math.sin(i * 0.45));
       const bh = Math.max(3, val * (h - 4));
       const x = i * step + 1;
       const played = (i / bars) <= prog;
