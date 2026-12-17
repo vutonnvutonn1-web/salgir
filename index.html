@@ -228,9 +228,13 @@ figure:has(> img[src*="hero-portrait"]) {
   justify-content: flex-end !important;
   align-items: flex-end !important;
 }
-img[src*="hero-portrait"] {
-  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 46%, #000 54%, transparent 94%) !important;
-  mask-image: radial-gradient(ellipse 68% 76% at 50% 46%, #000 54%, transparent 94%) !important;
+div:has(> img[src*="hero-portrait"]) > img,
+figure:has(> img[src*="hero-portrait"]) > img {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  object-position: right bottom !important;
 }
 </style>
 </head>
