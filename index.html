@@ -306,8 +306,8 @@ img[src*="hero-portrait"] {
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
 <!-- SALGIR Studio WebAudio Player -->
-<div id="sgReleaseTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;"></div>
-<div id="sgStudioPlayer" style="margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(221,194,151,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
+<div id="sgReleaseTabs" style="position:relative;z-index:20;pointer-events:auto;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;"></div>
+<div id="sgStudioPlayer" style="position:relative;z-index:20;pointer-events:auto;margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(221,194,151,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
   <div style="display:flex;align-items:center;gap:12px;">
     <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:42px;height:42px;border-radius:50%;border:1px solid #ddc297;background:rgba(221,194,151,.14);color:#ddc297;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;" style="-webkit-appearance:none;appearance:none;font-family:sans-serif;">&#9654;&#xFE0E;</button>
     <div style="flex:1;min-width:0;">
@@ -593,6 +593,7 @@ let films = [
     const res = await fetch('releases.json?v=' + Date.now());
     if (!res.ok) return;
     const data = await res.json();
+
     if (Array.isArray(data.visuals) && data.visuals.length) {
       films = data.visuals;
       const gal = $('#gallery');
@@ -620,6 +621,7 @@ let films = [
         });
       }
     }
+
     const tracks = data.tracks || [];
     let currentTrack = null;
 
@@ -633,7 +635,8 @@ let films = [
       if (cov && track.cover) cov.src = track.cover;
       const volBadge = $('#sgVolBadge');
       if (volBadge) volBadge.textContent = (track.vol || 'SINGLE').toUpperCase();
-      const lBox = #sgLyricsBox; if (lBox) lBox.textContent = track.lyrics || 'Текст песни скоро будет добавлен.';
+      const lBox = $('#sgLyricsBox');
+      if (lBox) lBox.textContent = track.lyrics || 'Текст песни скоро будет добавлен.';
 
       const sgAudio = $('#sgAudio');
       const sgLabel = $('#sgTrackLabel');
@@ -663,8 +666,7 @@ let films = [
       });
 
       if (pushState && window.history && window.history.replaceState) {
-        const nextUrl = `${window.location.pathname}?track=${encodeURIComponent(track.slug)}`;
-        window.history.replaceState({}, '', nextUrl);
+        window.history.replaceState({}, '', `${window.location.pathname}?track=${encodeURIComponent(track.slug)}`);
       }
     }
 
@@ -677,12 +679,22 @@ let films = [
         chip.dataset.slug = t.slug;
         chip.textContent = `${pad(idx + 1)} · ${t.title}`;
         chip.style.cssText = '-webkit-appearance:none;appearance:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(221,194,151,.25);background:rgba(15,14,13,.7);color:#ddc297;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;';
-        chip.onclick = () => selectTrack(t, true);
+        chip.addEventListener('click', () => selectTrack(t, true));
         tabsBox.append(chip);
       });
     }
 
-    const shareBtn = $('#sgShareBtn');
+    const lBtn = document.getElementById('sgLyricsBtn');
+    const lBox = document.getElementById('sgLyricsBox');
+    if (lBtn && lBox) {
+      lBtn.onclick = () => {
+        const open = lBox.style.display === 'block';
+        lBox.style.display = open ? 'none' : 'block';
+        lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.22)';
+      };
+    }
+
+    const shareBtn = document.getElementById('sgShareBtn');
     if (shareBtn) {
       shareBtn.onclick = async () => {
         const t = currentTrack || tracks[0];
