@@ -371,304 +371,187 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
-// === SALGIR Clean Direct Audio Controller ===
-(function initCleanAudio(){
-  const sgAudio = document.getElementById('sgAudio');
-  const sgPlayBtn = document.getElementById('sgPlayBtn');
-  if (!sgAudio || !sgPlayBtn) return;
+// === SALGIR Master Studio Controller (Clean & Isolated) ===
+(function() {
+  const LYRICS_DEFAULT = [
+    "SALGIR — «Влюбился я»",
+    "",
+    "[Припев]",
+    "Я ничего не помню — влюбился я по полной,",
+    "И время нас утопит в любви, любви любовной.",
+    "Откуда взялся скромный прекрасной дамы облик,",
+    "Что потерял дар воли, закованный в оковы?",
+    "",
+    "[1 куплет]",
+    "Можно время потратить на нервы,",
+    "А можно временно стать суеверным,",
+    "Но однажды в одну все сойдутся планеты,",
+    "И вы всё же найдёте того человека.",
+    "Она вся такая — меня наполняет,",
+    "Душою дурманя, открывшей все тайны.",
+    "Я буду до боли любовь её помнить,",
+    "И взгляд исподлобья — его, и не только.",
+    "",
+    "[Припев]",
+    "Я ничего не помню — влюбился я по полной,",
+    "И время нас утопит в любви, любви любовной.",
+    "Откуда взялся скромный прекрасной дамы облик,",
+    "Что потерял дар воли, закованный в оковы?",
+    "",
+    "[2 куплет]",
+    "Просто будьте собой,",
+    "Не стесняйтесь, не бойтесь и верьте,",
+    "И однажды судьба вам подарит того,",
+    "Чью любовь ведь ничем не измерить.",
+    "Где-то там далеко разгорится луна,",
+    "Звёзды канут на дно ретроградного дня,",
+    "И однажды пошлёт ангел с неба того,",
+    "Кто подарит всего вам себя самого.",
+    "",
+    "[Припев]",
+    "Я ничего не помню — влюбился я по полной,",
+    "И время нас утопит в любви, любви любовной.",
+    "Откуда взялся скромный прекрасной дамы облик,",
+    "Что потерял дар воли, закованный в оковы?"
+  ].join("\n");
 
-  // Заменяем кнопку на чистый клон, чтобы сбросить дубли старых addEventListener
-  const freshBtn = sgPlayBtn.cloneNode(true);
-  sgPlayBtn.parentNode.replaceChild(freshBtn, sgPlayBtn);
-
-  function setIcons(playing) {
-    const icon = playing ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;';
-    freshBtn.innerHTML = icon;
-    const topBtn = document.querySelector('#music .cover-play, #music figure button, #music [data-cover-play]');
-    if (topBtn) topBtn.innerHTML = icon;
-  }
-
-  function togglePlay(e) {
-    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-    if (sgAudio.paused) {
-      sgAudio.play().catch(() => {});
-    } else {
-      sgAudio.pause();
+  // 1. Кнопки Текст и Поделиться Smart Link
+  document.addEventListener("click", async function(e) {
+    const lBtn = e.target.closest("#sgLyricsBtn");
+    if (lBtn) {
+      e.preventDefault();
+      const lBox = document.getElementById("sgLyricsBox");
+      if (lBox) {
+        if (!lBox.textContent.trim() || lBox.textContent.indexOf("скоро будет") !== -1) {
+          lBox.textContent = LYRICS_DEFAULT;
+        }
+        const open = lBox.style.display === "block";
+        lBox.style.display = open ? "none" : "block";
+        lBtn.style.background = open ? "transparent" : "rgba(221,194,151,0.25)";
+      }
+      return;
     }
-  }
 
-  freshBtn.addEventListener('click', togglePlay);
-
-  // Привязываем верхнюю кнопку поверх обложки (ищем именно кнопку внутри карточки обложки)
-  const coverBox = document.querySelector('#music img')?.closest('div, figure, button');
-  if (coverBox) {
-    const topTarget = coverBox.matches('button') ? coverBox : coverBox.querySelector('button');
-    if (topTarget && topTarget !== freshBtn) {
-      const freshTop = topTarget.cloneNode(true);
-      topTarget.parentNode.replaceChild(freshTop, topTarget);
-      freshTop.addEventListener('click', togglePlay);
-    }
-  }
-
-  sgAudio.addEventListener('play', () => {
-    setIcons(true);
-    if ('mediaSession' in navigator) {
+    const sBtn = e.target.closest("#sgShareBtn");
+    if (sBtn) {
+      e.preventDefault();
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        try { await navigator.share({ title: document.title || "SALGIR", url: shareUrl }); return; } catch (_) {}
+      }
       try {
-        const absCover = new URL(document.querySelector('#music img')?.getAttribute('src') || 'cover.jpg?v=9', window.location.href).href;
-        const titleEl = document.querySelector('#music h3');
-        const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: cleanTitle || 'Влюбился я',
-          artist: 'SALGIR',
-          album: 'SALGIR Studio',
-          artwork: [{ src: absCover, sizes: '512x512', type: 'image/jpeg' }]
+        await navigator.clipboard.writeText(shareUrl);
+        const orig = sBtn.innerHTML;
+        sBtn.textContent = "✓ ССЫЛКА СКОПИРОВАНА";
+        setTimeout(() => { sBtn.innerHTML = orig; }, 2200);
+      } catch (_) {
+        prompt("Скопируйте Smart Link:", shareUrl);
+      }
+    }
+  });
+
+  // 2. Единый контроллер звука + живые столбики + экран блокировки
+  const sgAudio = document.getElementById("sgAudio");
+  const sgPlayBtn = document.getElementById("sgPlayBtn");
+  if (sgAudio && sgPlayBtn) {
+    const freshBtn = sgPlayBtn.cloneNode(true);
+    sgPlayBtn.parentNode.replaceChild(freshBtn, sgPlayBtn);
+
+    function setIcons(playing) {
+      const icon = playing ? "&#10074;&#10074;&#xFE0E;" : "&#9654;&#xFE0E;";
+      freshBtn.innerHTML = icon;
+      const topBtn = document.querySelector("#music .cover-play, #music figure button, #music [data-cover-play]");
+      if (topBtn) topBtn.innerHTML = icon;
+    }
+
+    function togglePlay(e) {
+      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+      if (sgAudio.paused) sgAudio.play().catch(() => {});
+      else sgAudio.pause();
+    }
+
+    freshBtn.addEventListener("click", togglePlay);
+
+    const coverImg = document.querySelector("#music img");
+    const coverBox = coverImg ? coverImg.closest("div, figure, button") : null;
+    if (coverBox) {
+      const topTarget = coverBox.matches("button") ? coverBox : coverBox.querySelector("button");
+      if (topTarget && topTarget !== freshBtn) {
+        const freshTop = topTarget.cloneNode(true);
+        topTarget.parentNode.replaceChild(freshTop, topTarget);
+        freshTop.addEventListener("click", togglePlay);
+      }
+    }
+
+    const barsWrap = document.getElementById("sgWaveBars") || document.querySelector("#sgStudioPlayer [style*='gap:3px'], #sgStudioPlayer [style*='gap: 3px']");
+    const timeEl = document.getElementById("sgTimeLabel") || Array.from(document.querySelectorAll("#sgStudioPlayer span, #sgStudioPlayer div")).find(el => /\d{2}:\d{2}\s*\/\s*\d{2}:\d{2}/.test(el.textContent || ""));
+    const bars = barsWrap ? Array.from(barsWrap.children) : [];
+    let rafId = null;
+
+    function fmt(sec) {
+      const s = Math.floor(sec || 0);
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function tick() {
+      if (!sgAudio.paused) {
+        const dur = sgAudio.duration || 45;
+        const cur = sgAudio.currentTime || 0;
+        const prog = Math.min(1, cur / dur);
+        if (timeEl) timeEl.textContent = fmt(cur) + " / " + fmt(dur);
+        const t = performance.now() * 0.0075;
+        bars.forEach((b, i) => {
+          const wave = Math.abs(Math.sin(t + i * 0.38) * Math.cos(t * 0.65 - i * 0.19));
+          b.style.height = Math.round(4 + wave * 24) + "px";
+          b.style.background = (i / Math.max(1, bars.length)) <= prog ? "#ddc297" : "rgba(221,194,151,0.24)";
         });
-        navigator.mediaSession.playbackState = 'playing';
-        navigator.mediaSession.setActionHandler('play', () => sgAudio.play());
-        navigator.mediaSession.setActionHandler('pause', () => sgAudio.pause());
-      } catch (_) {}
+        rafId = requestAnimationFrame(tick);
+      }
     }
-  });
 
-  sgAudio.addEventListener('pause', () => {
-    setIcons(false);
-    if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
-    }
-  });
-
-  sgAudio.addEventListener('ended', () => {
-    setIcons(false);
-    if ('mediaSession' in navigator) {
-      try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
-    }
-  });
-})();
-// === SALGIR Live Bars & Timecode Driver ===
-(function initLiveBarsDriver(){
-  const sgAudio = document.getElementById('sgAudio');
-  const barsWrap = document.getElementById('sgWaveBars') || document.querySelector('#sgStudioPlayer [style*="gap:3px"], #sgStudioPlayer [style*="gap: 3px"]');
-  const timeEl = document.getElementById('sgTimeLabel') || Array.from(document.querySelectorAll('#sgStudioPlayer span, #sgStudioPlayer div')).find(el => /\d{2}:\d{2}\s*\/\s*\d{2}:\d{2}/.test(el.textContent || ''));
-  if (!sgAudio) return;
-
-  const bars = barsWrap ? Array.from(barsWrap.children) : [];
-  let rafId = null;
-
-  function fmt(sec) {
-    const s = Math.floor(sec || 0);
-    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  }
-
-  function tick() {
-    if (!sgAudio.paused) {
-      const dur = sgAudio.duration || 45;
-      const cur = sgAudio.currentTime || 0;
-      const prog = Math.min(1, cur / dur);
-      if (timeEl) timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
-
-      const t = performance.now() * 0.0075;
-      bars.forEach((b, i) => {
-        const wave = Math.abs(Math.sin(t + i * 0.38) * Math.cos(t * 0.65 - i * 0.19));
-        const h = Math.round(4 + wave * 24);
-        b.style.height = h + 'px';
-        b.style.background = (i / Math.max(1, bars.length)) <= prog ? '#ddc297' : 'rgba(221,194,151,0.24)';
+    if (barsWrap) {
+      barsWrap.style.cursor = "pointer";
+      barsWrap.addEventListener("click", (e) => {
+        const rect = barsWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        sgAudio.currentTime = ratio * (sgAudio.duration || 45);
       });
-      rafId = requestAnimationFrame(tick);
     }
-  }
 
-  sgAudio.addEventListener('play', () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(tick);
-  });
+    sgAudio.addEventListener("play", () => {
+      setIcons(true);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+      if ("mediaSession" in navigator) {
+        try {
+          const absCover = new URL((document.querySelector("#music img") || {}).src || "cover.jpg?v=9", window.location.href).href;
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: "Влюбился я", artist: "SALGIR", album: "SALGIR Studio",
+            artwork: [{ src: absCover, sizes: "512x512", type: "image/jpeg" }]
+          });
+          navigator.mediaSession.playbackState = "playing";
+          navigator.mediaSession.setActionHandler("play", () => sgAudio.play());
+          navigator.mediaSession.setActionHandler("pause", () => sgAudio.pause());
+        } catch (_) {}
+      }
+    });
 
-  sgAudio.addEventListener('pause', () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    bars.forEach(b => { b.style.height = '4px'; });
-  });
+    sgAudio.addEventListener("pause", () => {
+      setIcons(false);
+      if (rafId) cancelAnimationFrame(rafId);
+      bars.forEach(b => { b.style.height = "4px"; });
+      if ("mediaSession" in navigator) { try { navigator.mediaSession.playbackState = "paused"; } catch (_) {} }
+    });
 
-  sgAudio.addEventListener('ended', () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    bars.forEach(b => { b.style.height = '4px'; b.style.background = 'rgba(221,194,151,0.24)'; });
-    if (timeEl) timeEl.textContent = `00:00 / ${fmt(sgAudio.duration || 45)}`;
-  });
-
-  // Перемотка кликом по шкале столбиков
-  if (barsWrap) {
-    barsWrap.style.cursor = 'pointer';
-    barsWrap.addEventListener('click', (e) => {
-      const rect = barsWrap.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      sgAudio.currentTime = ratio * (sgAudio.duration || 45);
+    sgAudio.addEventListener("ended", () => {
+      setIcons(false);
+      if (rafId) cancelAnimationFrame(rafId);
+      bars.forEach(b => { b.style.height = "4px"; b.style.background = "rgba(221,194,151,0.24)"; });
+      if (timeEl) timeEl.textContent = "00:00 / " + fmt(sgAudio.duration || 45);
     });
   }
 })();
-const DEFAULT_LYRICS_VLYUBILSYA = `SALGIR — «Влюбился я»
 
-[Припев]
-Я ничего не помню — влюбился я по полной,
-И время нас утопит в любви, любви любовной.
-Откуда взялся скромный прекрасной дамы облик,
-Что потерял дар воли, закованный в оковы?
-
-[1 куплет]
-Можно время потратить на нервы,
-А можно временно стать суеверным,
-Но однажды в одну все сойдутся планеты,
-И вы всё же найдёте того человека.
-Она вся такая — меня наполняет,
-Душою дурманя, открывшей все тайны.
-Я буду до боли любовь её помнить,
-И взгляд исподлобья — его, и не только.
-
-[Припев]
-Я ничего не помню — влюбился я по полной,
-И время нас утопит в любви, любви любовной.
-Откуда взялся скромный прекрасной дамы облик,
-Что потерял дар воли, закованный в оковы?
-
-[2 куплет]
-Просто будьте собой,
-Не стесняйтесь, не бойтесь и верьте,
-И однажды судьба вам подарит того,
-Чью любовь ведь ничем не измерить.
-Где-то там далеко разгорится луна,
-Звёзды канут на дно ретроградного дня,
-И однажды пошлёт ангел с неба того,
-Кто подарит всего вам себя самого.
-
-[Припев]
-Я ничего не помню — влюбился я по полной,
-И время нас утопит в любви, любви любовной.
-Откуда взялся скромный прекрасной дамы облик,
-Что потерял дар воли, закованный в оковы?`;
-// === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
-document.addEventListener('click', async function(e) {
-  const lBtn = e.target.closest('#sgLyricsBtn');
-  if (lBtn) {
-    e.preventDefault();
-    const lBox = document.getElementById('sgLyricsBox');
-    if (lBox) {
-      if (!lBox.textContent.trim() || lBox.textContent.includes("скоро будет добавлен")) { lBox.textContent = DEFAULT_LYRICS_VLYUBILSYA; }
-      const isOpen = lBox.style.display === 'block';
-      lBox.style.display = isOpen ? 'none' : 'block';
-      lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
-    }
-    return;
-  }
-  const sBtn = e.target.closest('#sgShareBtn');
-  if (sBtn) {
-    e.preventDefault();
-    const shareUrl = window.location.href;
-    const shareTitle = document.title || 'SALGIR';
-    if (navigator.share) {
-      try { await navigator.share({ title: shareTitle, url: shareUrl }); return; } catch (_) {}
-    }
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      const orig = sBtn.innerHTML;
-      sBtn.textContent = '✓ ССЫЛКА СКОПИРОВАНА';
-      setTimeout(() => { sBtn.innerHTML = orig; }, 2200);
-    } catch (_) {
-      prompt('Скопируйте Smart Link:', shareUrl);
-    }
-  }
-});
-// === SALGIR Direct Booking Form -> Telegram ===
-(function initBookingForm(){
-  const form = document.getElementById('sgBookingForm');
-  if(!form) return;
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('sgBkSubmit');
-    const st = document.getElementById('sgBkStatus');
-    const kind = document.getElementById('sgBkType').value;
-    const name = document.getElementById('sgBkName').value.trim();
-    const contact = document.getElementById('sgBkContact').value.trim();
-    const msg = document.getElementById('sgBkMsg').value.trim();
-    if(!name || !contact || !msg) return;
-    btn.disabled = true;
-    btn.textContent = 'Отправка...';
-    const text = '📩 Заявка с сайта SALGIR\n• Тема: ' + kind + '\n• От кого: ' + name + '\n• Контакт: ' + contact + '\n• Детали: ' + msg;
-    try {
-      const res = await fetch('https://telegram.org{botTok}/sendMessage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: '8909081217', text: text })
-      });
-      if(res.ok) {
-        st.textContent = '✓ Заявка отправлена менеджменту SALGIR';
-        form.reset();
-      } else {
-        st.textContent = 'Ошибка отправки. Напишите напрямую в VK: vk.ru/salgirclub';
-      }
-    } catch(_) {
-      st.textContent = 'Ошибка сети. Напишите напрямую в VK: vk.ru/salgirclub';
-    }
-    btn.disabled = false;
-    btn.innerHTML = 'Отправить заявку &#8599;&#xFE0E;';
-  });
-})();
-// === SALGIR WebAudio Studio Visualizer ===
-(function initStudioPlayer(){
-  const audio = document.getElementById('sgAudio');
-  const btn = document.getElementById('sgPlayBtn');
-  const cvs = document.getElementById('sgSpectrum');
-  const timeLbl = document.getElementById('sgTimeLabel');
-  if(!audio || !btn || !cvs) return;
-  window.a = audio;
-  const ctx2d = cvs.getContext('2d');
-  let actx, analyser, dataArr, rafId = 0;
-
-  function fmt(s){ if(!isFinite(s)) return '00:00'; const m=Math.floor(s/60), sc=Math.floor(s%60); return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'); }
-  function setupAudio(){
-    if(actx) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return;
-    actx = new AC();
-    const src = actx.createMediaElementSource(audio);
-    analyser = actx.createAnalyser();
-    analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78;
-    dataArr = new Uint8Array(analyser.frequencyBinCount);
-    src.connect(analyser);
-    analyser.connect(actx.destination);
-  }
-  function draw(){
-    const w = cvs.width = cvs.clientWidth || 280;
-    const h = cvs.height = 36;
-    ctx2d.clearRect(0,0,w,h);
-    const bars = 48;
-    const step = w / bars;
-    const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
-    if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
-    for(let i=0; i<bars; i++){
-      const bin = Math.min(72, Math.floor(Math.pow(i / bars, 1.35) * 68) + 1); const raw = (analyser && !audio.paused) ? (dataArr[bin] / 255) : 0; const val = (analyser && !audio.paused) ? Math.pow(raw, 0.75) : (0.14 + 0.09 * Math.sin(i * 0.45));
-      const bh = Math.max(3, val * (h - 4));
-      const x = i * step + 1;
-      const played = (i / bars) <= prog;
-      ctx2d.fillStyle = played ? 'rgba(221,194,151,0.95)' : 'rgba(221,194,151,0.28)';
-      ctx2d.fillRect(x, h - bh, Math.max(2, step - 2), bh);
-    }
-    timeLbl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration || 45);
-    if(!audio.paused) rafId = requestAnimationFrame(draw);
-  }
-  btn.addEventListener('click', async () => {
-    setupAudio();
-    if(actx && actx.state === 'suspended') await actx.resume();
-    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;&#xFE0E;'; draw(); }
-    else { audio.pause(); btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); }
-  });
-  cvs.addEventListener('click', (e) => {
-    if(!audio.duration) return;
-    const r = cvs.getBoundingClientRect();
-    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
-    draw();
-  });
-  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); });
-  audio.addEventListener('loadedmetadata', draw);
-  window.addEventListener('resize', draw);
-  draw();
-})();
 </script>
   
 </div>
