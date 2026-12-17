@@ -76,7 +76,7 @@ const resetBtn = document.getElementById('resetBtn');
 })();
 
 let ctx = null, gains = [], wetGain = null, isSlowed = false;
-const levels =;
+const levels = new Array(4).fill(1);
 
 function initDSP() {
   if (ctx) return;
