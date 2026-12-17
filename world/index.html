@@ -1,182 +1,107 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>SALGIR · 3D WORLD GLOBE</title>
-<script src="https://unpkg.com"></script>
 <style>
-  :root{--bg:#080706;--card:#12100d;--gold:#ddc297;--gold2:#fff1d6;--muted:rgba(245,240,232,.58);--line:rgba(221,194,151,.22)}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-  body{background:radial-gradient(circle at 50% 25%,#1a150f 0%,#080706 72%);color:#f5f0e8;min-height:100vh;padding:20px 16px 50px}
-  .wrap{max-width:1020px;margin:0 auto}
-  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  .tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-  .back{font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
-  h1{font-size:24px;font-weight:500;margin-bottom:6px}
-  .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
-  .globe-wrap{position:relative;width:100%;height:460px;background:#070605;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.85)}
-  #globeViz{width:100%;height:100%;cursor:grab}
-  .globe-hint{position:absolute;bottom:12px;left:16px;font-size:11px;color:var(--muted);pointer-events:none;background:rgba(8,7,6,.75);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
-  .panel{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:18px}
-  @media(max-width:740px){.panel{grid-template-columns:1fr}.globe-wrap{height:360px}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-  .card h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-  input{width:100%;padding:11px 12px;border-radius:10px;background:#080706;border:1px solid var(--line);color:#f5f0e8;font-size:13px}
-  .btn{width:100%;padding:12px 16px;border-radius:999px;background:var(--gold);border:none;color:#080706;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-  .feed{max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-  .feed-item{font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(221,194,151,.12)}
-  .feed-item strong{color:var(--gold)}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header><span class="tag">SALGIR · 3D LISTENER GLOBE</span><a class="back" href="../">← На главный сайт</a></header>
-  <h1>Глобус слушателей SALGIR</h1>
-  <p class="sub">Вращай планету и отметь свой город на карте мира — зажги золотой маяк и луч связи со студией</p>
-  <div class="globe-wrap">
-    <div id="globeViz"></div>
-    <div class="globe-hint">Потяни шар мышью или пальцем · Колёсико / щипок для масштаба</div>
-  </div>
-  <div class="panel">
-    <div class="card">
-      <h2>Зажечь свой город на глобусе</h2>
-      <form id="checkinForm">
-        <div class="row">
-          <input id="cityIn" type="text" required placeholder="Ваш город (например, Белгород)">
-          <input id="nameIn" type="text" placeholder="Имя или @ник">
-        </div>
-        <input id="noteIn" type="text" placeholder="Строчка для SALGIR (необязательно)" style="margin-bottom:12px;">
-        <button class="btn" type="submit">Отметиться на глобусе &#8599;&#xFE0E;</button>
-        <div id="stMsg" style="font-size:12px;color:var(--gold);margin-top:8px;"></div>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Активные сигналы (<span id="cntCities">0</span>)</h2>
-      <div class="feed" id="feedBox"></div>
-    </div>
-  </div>
-</div>
+:root{--bg:#080706;--card:#12100d;--gold:#ddc297;--gold2:#fff1d6;--muted:rgba(245,240,232,.58);--line:rgba(221,194,151,.22)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:radial-gradient(circle at 50% 25%,#1a150f 0%,#080706 72%);color:#f5f0e8;min-height:100vh;padding:20px 16px 50px}
+.wrap{max-width:1020px;margin:0 auto}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.back{font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+h1{font-size:24px;font-weight:500;margin-bottom:6px}.sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.globe-wrap{position:relative;width:100%;height:460px;background:radial-gradient(circle at 50% 50%,#14110c 0%,#060504 78%);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.85)}
+#globeCvs{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#globeCvs:active{cursor:grabbing}
+.globe-hint{position:absolute;bottom:12px;left:16px;font-size:11px;color:var(--muted);pointer-events:none;background:rgba(8,7,6,.8);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.panel{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:18px}@media(max-width:740px){.panel{grid-template-columns:1fr}.globe-wrap{height:360px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+input{width:100%;padding:11px 12px;border-radius:10px;background:#080706;border:1px solid var(--line);color:#f5f0e8;font-size:13px}
+.btn{width:100%;padding:12px 16px;border-radius:999px;background:var(--gold);border:none;color:#080706;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.feed{max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.feed-item{font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(221,194,151,.12)}.feed-item strong{color:var(--gold)}
+</style></head><body><div class="wrap">
+<header><span class="tag">SALGIR · 3D LISTENER GLOBE</span><a class="back" href="../">← На главный сайт</a></header>
+<h1>Глобус слушателей SALGIR</h1><p class="sub">Вращай планету мышью или пальцем и отметь свой город — зажги золотой маяк и луч связи со студией</p>
+<div class="globe-wrap"><canvas id="globeCvs"></canvas><div class="globe-hint">Потяни шар мышью или пальцем · Вращение 360°</div></div>
+<div class="panel"><div class="card"><h2>Зажечь свой город на глобусе</h2><form id="checkinForm">
+<div class="row"><input id="cityIn" type="text" required placeholder="Ваш город (например, Белгород)"><input id="nameIn" type="text" placeholder="Имя или @ник"></div>
+<input id="noteIn" type="text" placeholder="Строчка для SALGIR (необязательно)" style="margin-bottom:12px;">
+<button class="btn" type="submit">Отметиться на глобусе &#8599;&#xFE0E;</button><div id="stMsg" style="font-size:12px;color:var(--gold);margin-top:8px;"></div>
+</form></div><div class="card"><h2>Активные сигналы (<span id="cntCities">0</span>)</h2><div class="feed" id="feedBox"></div></div></div></div>
 <script>
-const TG_URL = "https://" + "api." + "telegram" + ".org/bot9153014103:AAFqgXLPl8ZP-vK7BNE-vI_yMFD4Ncxm4FU/sendMessage";
-const CHAT_ID = "8909081217";
-
-// Реальные GPS-координаты [широта, долгота]
-const GPS = {
-  'белгород':[50.59,36.58],'москва':[55.75,37.61],'санкт-петербург':[59.93,30.33],'питер':[59.93,30.33],
-  'воронеж':[51.66,39.20],'казань':[55.79,49.10],'екатеринбург':[56.83,60.60],'новосибирск':[55.00,82.93],
-  'краснодар':[45.03,38.97],'сочи':[43.58,39.72],'ростов':[47.23,39.70],'ростов-на-дону':[47.23,39.70],
-  'минск':[53.90,27.56],'алматы':[43.23,76.88],'астана':[51.16,71.47],'ташкент':[41.29,69.24],
-  'калининград':[54.71,20.45],'владивосток':[43.11,131.88],'самара':[53.19,50.10],'уфа':[54.73,55.95],
-  'нижний новгород':[56.32,44.00],'челябинск':[55.16,61.40],'омск':[54.98,73.36],'пермь':[58.01,56.22],
-  'лондон':[51.50,-0.12],'берлин':[52.52,13.40],'париж':[48.85,2.35],'дубай':[25.20,55.27],'нью-йорк':[40.71,-74.00]
-};
-
-const DEF = [
-  {city:'Белгород',lat:50.59,lng:36.58,note:'Студия SALGIR · Точка старта'},
-  {city:'Москва',lat:55.75,lng:37.61,note:'Влюбился я в ночном эфире'},
-  {city:'Санкт-Петербург',lat:59.93,lng:30.33,note:'На репите с первого дня'},
-  {city:'Екатеринбург',lat:56.83,lng:60.60,note:'Урал на связи!'},
-  {city:'Алматы',lat:43.23,lng:76.88,note:'Ждём новые релизы'}
+const TG_URL="https://" + "api.telegram.org/bot9153014103:AAFqgXLPl8ZP-vK7BNE-vI_yMFD4Ncxm4FU/sendMessage",CHAT_ID="8909081217";
+const GPS={'белгород':[50.59,36.58],'москва':[55.75,37.61],'санкт-петербург':[59.93,30.33],'питер':[59.93,30.33],'воронеж':[51.66,39.20],'казань':[55.79,49.10],'екатеринбург':[56.83,60.60],'новосибирск':[55.00,82.93],'краснодар':[45.03,38.97],'сочи':[43.58,39.72],'ростов':[47.23,39.70],'минск':[53.90,27.56],'алматы':[43.23,76.88],'астана':[51.16,71.47],'ташкент':[41.29,69.24],'калининград':[54.71,20.45],'владивосток':[43.11,131.88],'лондон':[51.50,-0.12],'берлин':[52.52,13.40],'дубай':[25.20,55.27],'нью-йорк':[40.71,-74.00]};
+const DEF=[{city:'Белгород',lat:50.59,lng:36.58,note:'Студия SALGIR · Точка старта'},{city:'Москва',lat:55.75,lng:37.61,note:'Влюбился я в ночном эфире'},{city:'Санкт-Петербург',lat:59.93,lng:30.33,note:'На репите с первого дня'},{city:'Екатеринбург',lat:56.83,lng:60.60,note:'Урал на связи!'},{city:'Алматы',lat:43.23,lng:76.88,note:'Ждём новые релизы'}];
+const LAND=[
+[[36,-9],[43,-9],[48,-4],[51,2],[54,8],[58,10],[60,5],[65,12],[70,20],[71,28],[69,33],[66,40],[69,60],[73,80],[76,105],[72,130],[66,170],[60,165],[52,158],[45,136],[35,129],[31,121],[22,114],[14,109],[8,105],[2,103],[7,98],[16,97],[22,90],[15,80],[8,77],[20,72],[25,62],[24,55],[13,44],[20,39],[31,34],[36,28],[38,22],[41,18],[44,12],[43,5],[36,-5]],
+[[50,-5],[54,-3],[58,-5],[58,-2],[53,1],[51,1],[50,-5]],[[31,130],[35,136],[40,141],[44,144],[42,140],[35,133],[31,130]],
+[[35,-6],[37,10],[32,25],[31,32],[22,37],[12,44],[11,51],[2,45],[-10,40],[-25,35],[-34,25],[-34,18],[-22,14],[-6,12],[4,9],[5,-5],[11,-16],[21,-17],[30,-10],[35,-6]],
+[[15,-92],[20,-87],[25,-80],[30,-81],[35,-75],[41,-70],[45,-66],[48,-54],[54,-56],[60,-65],[63,-78],[69,-85],[71,-105],[70,-130],[71,-156],[65,-168],[58,-162],[55,-132],[48,-124],[38,-122],[32,-117],[23,-110],[18,-103],[15,-92]],
+[[60,-44],[65,-38],[72,-22],[81,-18],[82,-45],[76,-68],[68,-53],[60,-44]],
+[[11,-74],[10,-62],[4,-51],[-3,-42],[-7,-35],[-15,-39],[-23,-42],[-33,-53],[-42,-64],[-54,-68],[-53,-74],[-45,-75],[-33,-71],[-18,-70],[-5,-81],[2,-79],[9,-77],[11,-74]],
+[[-12,131],[-14,136],[-18,146],[-28,153],[-38,147],[-35,136],[-34,115],[-22,114],[-15,124],[-12,131]]
 ];
-
-const getPins = () => [...DEF, ...JSON.parse(localStorage.getItem('salgir_globe_pins') || '[]')];
-
-const el = document.getElementById('globeViz');
-const world = Globe()(el)
-  .width(el.clientWidth)
-  .height(el.clientHeight)
-  .backgroundColor('rgba(0,0,0,0)')
-  .showAtmosphere(true)
-  .atmosphereColor('#ddc297')
-  .atmosphereAltitude(0.16)
-  .globeImageUrl('https://unpkg.com')
-  .bumpImageUrl('https://unpkg.com')
-  .pointColor(() => '#fff1d6')
-  .pointAltitude(0.03)
-  .pointRadius(0.55)
-  .labelLat(d => d.lat)
-  .labelLng(d => d.lng)
-  .labelText(d => d.city)
-  .labelSize(1.35)
-  .labelDotRadius(0.45)
-  .labelColor(() => '#ddc297')
-  .labelResolution(2)
-  .arcColor(() => ['rgba(221,194,151,0.75)', 'rgba(255,241,214,0.2)'])
-  .arcDashLength(0.45)
-  .arcDashGap(0.25)
-  .arcDashAnimateTime(2200)
-  .arcStroke(0.5);
-
-world.controls().autoRotate = true;
-world.controls().autoRotateSpeed = 0.55;
-world.pointOfView({ lat: 52, lng: 45, altitude: 1.85 });
-
-window.addEventListener('resize', () => {
-  world.width(el.clientWidth).height(el.clientHeight);
-});
-
-function refreshGlobe() {
-  const pins = getPins();
-  document.getElementById('cntCities').textContent = pins.length;
-  const feed = document.getElementById('feedBox');
-  feed.innerHTML = '';
-
-  const arcs = pins.filter(p => p.city !== 'Белгород').map(p => ({
-    startLat: 50.59, startLng: 36.58, endLat: p.lat, endLng: p.lng
-  }));
-
-  world.pointsData(pins).labelsData(pins).arcsData(arcs);
-
-  pins.slice().reverse().forEach(p => {
-    const it = document.createElement('div');
-    it.className = 'feed-item';
-    it.innerHTML = '<strong>' + p.city + '</strong>' + (p.user ? ' · ' + p.user : '') + '<div style="opacity:.75;margin-top:2px;">' + (p.note || 'Слушает SALGIR') + '</div>';
+const getPins=()=>[...DEF,...JSON.parse(localStorage.getItem('salgir_globe_pins')||'[]')];
+function renderFeed(){
+  const pins=getPins();document.getElementById('cntCities').textContent=pins.length;
+  const feed=document.getElementById('feedBox');feed.innerHTML='';
+  pins.slice().reverse().forEach(p=>{
+    const it=document.createElement('div');it.className='feed-item';
+    it.innerHTML='<strong>'+p.city+'</strong>'+(p.user?' · '+p.user:'')+'<div style="opacity:.75;margin-top:2px;">'+(p.note||'Слушает SALGIR')+'</div>';
     feed.appendChild(it);
   });
 }
-
-document.getElementById('checkinForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const city = document.getElementById('cityIn').value.trim();
-  const user = document.getElementById('nameIn').value.trim();
-  const note = document.getElementById('noteIn').value.trim();
-  if (!city) return;
-
-  let coords = GPS[city.toLowerCase()];
-  if (!coords) {
-    // Если города нет в быстром словаре — определяем точные координаты через бесплатный геокодер OpenStreetMap
-    try {
-      const gr = await fetch('https://openstreetmap.org' + encodeURIComponent(city));
-      const gd = await gr.json();
-      if (gd && gd[0]) coords = [parseFloat(gd[0].lat), parseFloat(gd[0].lon)];
-    } catch (_) {}
-  }
-  const [lat, lng] = coords || [50 + (Math.random() * 14 - 7), 40 + (Math.random() * 40 - 20)];
-
-  const saved = JSON.parse(localStorage.getItem('salgir_globe_pins') || '[]');
-  saved.push({ city, user, note, lat, lng });
-  localStorage.setItem('salgir_globe_pins', JSON.stringify(saved));
-  refreshGlobe();
-  world.pointOfView({ lat, lng, altitude: 1.45 }, 1100);
-
-  document.getElementById('stMsg').textContent = '✓ Маяк зажжён на глобусе: ' + city;
-  e.target.reset();
-
-  try {
-    await fetch(TG_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: '🌍 Новая отметка на 3D-глобусе SALGIR:\n• Город: ' + city + '\n• Слушатель: ' + (user || 'Аноним') + '\n• Сообщение: ' + (note || '—')
-      })
-    });
-  } catch (_) {}
-});
-
-refreshGlobe();
-</script>
-</body>
-</html>
+const cvs=document.getElementById('globeCvs'),ctx=cvs.getContext('2d');
+let rotLng=42,rotLat=36,tLng=null,tLat=null,drag=false,lx=0,ly=0;
+cvs.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;tLng=null;cvs.setPointerCapture(e.pointerId);};
+cvs.onpointermove=e=>{if(!drag)return;rotLng-=(e.clientX-lx)*0.42;rotLat=Math.max(-75,Math.min(75,rotLat+(e.clientY-ly)*0.35));lx=e.clientX;ly=e.clientY;};
+cvs.onpointerup=()=>{drag=false;};
+function proj(lat,lng,cx,cy,R){
+  const p=lat*Math.PI/180,l=(lng-rotLng)*Math.PI/180,p0=rotLat*Math.PI/180;
+  return {x:cx+R*Math.cos(p)*Math.sin(l),y:cy-R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l)),z:Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l)};
+}
+function draw(){
+  const w=cvs.width=cvs.clientWidth||800,h=cvs.height=cvs.clientHeight||460,cx=w/2,cy=h/2,R=Math.min(w,h)*0.41;
+  ctx.clearRect(0,0,w,h);
+  if(tLng!==null){rotLng+=(tLng-rotLng)*0.08;rotLat+=(tLat-rotLat)*0.08;if(Math.abs(tLng-rotLng)<0.2)tLng=null;}else if(!drag)rotLng+=0.14;
+  const atm=ctx.createRadialGradient(cx,cy,R*0.88,cx,cy,R*1.14);atm.addColorStop(0,'rgba(221,194,151,0.16)');atm.addColorStop(1,'rgba(221,194,151,0)');
+  ctx.fillStyle=atm;ctx.beginPath();ctx.arc(cx,cy,R*1.14,0,Math.PI*2);ctx.fill();
+  const sph=ctx.createRadialGradient(cx-R*0.28,cy-R*0.28,R*0.1,cx,cy,R);sph.addColorStop(0,'#1c1812');sph.addColorStop(1,'#090807');
+  ctx.fillStyle=sph;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(221,194,151,0.34)';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R-0.5,0,Math.PI*2);ctx.clip();
+  ctx.strokeStyle='rgba(221,194,151,0.08)';ctx.lineWidth=0.8;
+  for(let la=-60;la<=60;la+=30){ctx.beginPath();let s=0;for(let ln=-180;ln<=180;ln+=5){const p=proj(la,ln,cx,cy,R);if(p.z>0){s?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);s=1;}else s=0;}ctx.stroke();}
+  for(let ln=-180;ln<180;ln+=30){ctx.beginPath();let s=0;for(let la=-85;la<=85;la+=5){const p=proj(la,ln,cx,cy,R);if(p.z>0){s?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);s=1;}else s=0;}ctx.stroke();}
+  LAND.forEach(poly=>{
+    ctx.beginPath();let vis=0;
+    poly.forEach((pt,i)=>{const p=proj(pt[0],pt[1],cx,cy,R);if(p.z>-0.15)vis++;i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});
+    if(vis>1){ctx.fillStyle='rgba(221,194,151,0.13)';ctx.strokeStyle='rgba(221,194,151,0.42)';ctx.lineWidth=1.1;ctx.fill();ctx.stroke();}
+  });
+  const pins=getPins(),home=proj(50.59,36.58,cx,cy,R);
+  pins.forEach(pin=>{
+    if(pin.city==='Белгород')return;const d=proj(pin.lat,pin.lng,cx,cy,R);
+    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(221,194,151,0.48)';ctx.lineWidth=1.2;ctx.stroke();}
+  });
+  const pulse=(Math.sin(performance.now()*0.005)+1)*0.5;
+  pins.forEach(pin=>{
+    const p=proj(pin.lat,pin.lng,cx,cy,R);
+    if(p.z>0.06){
+      ctx.beginPath();ctx.arc(p.x,p.y,5+pulse*6,0,Math.PI*2);ctx.strokeStyle='rgba(221,194,151,'+(0.55*(1-pulse))+')';ctx.lineWidth=1.2;ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,pin.city==='Белгород'?4.5:3.4,0,Math.PI*2);ctx.fillStyle='#fff1d6';ctx.fill();
+      ctx.font='600 10px -apple-system,sans-serif';ctx.fillStyle='#ddc297';ctx.fillText(pin.city.toUpperCase(),p.x+8,p.y+3);
+    }
+  });
+  ctx.restore();requestAnimationFrame(draw);
+}
+document.getElementById('checkinForm').onsubmit=async e=>{
+  e.preventDefault();const city=document.getElementById('cityIn').value.trim(),user=document.getElementById('nameIn').value.trim(),note=document.getElementById('noteIn').value.trim();if(!city)return;
+  let c=GPS[city.toLowerCase()];
+  if(!c)try{const gr=await fetch('https://'+'nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city));const gd=await gr.json();if(gd&&gd[0])c=[parseFloat(gd[0].lat),parseFloat(gd[0].lon)];}catch(_){}
+  const [lat,lng]=c||[50+(Math.random()*14-7),40+(Math.random()*40-20)];
+  const saved=JSON.parse(localStorage.getItem('salgir_globe_pins')||'[]');saved.push({city,user,note,lat,lng});localStorage.setItem('salgir_globe_pins',JSON.stringify(saved));
+  renderFeed();tLat=lat;tLng=lng;document.getElementById('stMsg').textContent='✓ Маяк зажжён: '+city;e.target.reset();
+  try{await fetch(TG_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:'🌍 Отметка SALGIR Globe: '+city+' ('+(user||'Аноним')+') — '+(note||'—')})});}catch(_){}
+};
+renderFeed();draw();
+</script></body></html>
