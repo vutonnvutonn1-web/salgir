@@ -22,7 +22,7 @@
 
 <style>
 
-:root{color-scheme:dark;--bg:#08080a;--fg:#f0ede7;--mut:#aaa7a1;--gold:#edbe79;--line:#ffffff22;--wide:Unbounded,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+:root{color-scheme:dark;--bg:#08080a;--fg:#f0ede7;--mut:#aaa7a1;--gold:#c6d2e1;--line:#ffffff22;--wide:Unbounded,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--fg);font:500 16px/1.6 Manrope,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}::selection{background:var(--gold);color:#111}.wrap{width:100%;max-width:none;padding:0;margin:0}header,.bar,.row,.links,.transport{display:flex;align-items:center}header{height:78px;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:2}.brand{font:900 1.2rem var(--wide);letter-spacing:-.09em}.brand i,.gold{color:var(--gold)}nav,.links,.transport{display:flex;gap:24px;align-items:center}.meta,nav,.tag,.no,.action,.pill{font:600 .68rem/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase}.meta,.no{color:var(--mut)}nav a:hover,.textlink:hover{color:var(--gold)}.pill{padding:7px 13px;border:1px solid var(--line);border-radius:30px}.dot{display:inline-block;background:var(--gold);width:7px;height:7px;border-radius:50%;margin-right:7px;box-shadow:0 0 14px #edbe7980}
 
@@ -50,6 +50,7 @@
 .lab-go{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c6d2e1}
 
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.038;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.045;background-image:radial-gradient(rgba(220,232,248,.18) 1px,transparent 0);background-size:3px 3px;}
 </style>
 
 
@@ -788,7 +789,7 @@ img[src*="hero-portrait"] {
 
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
 
-    <button type="submit" class="action" style="cursor:pointer;border:1px solid rgba(221,184,94,.45);background:rgba(221,184,94,.12);color:#f5deb3">Отправить заявку &#8594;</button>
+    <button type="submit" class="action" style="cursor:pointer;border:1px solid rgba(221,184,94,.45);background:rgba(221,184,94,.12);color:#c6d2e1">Отправить заявку &#8594;</button>
 
     <span id="salgirLeadStatus" class="meta" style="color:#ddb85e"></span>
 
@@ -821,6 +822,15 @@ img[src*="hero-portrait"] {
 
 
 
+
+<script>
+document.addEventListener('pointermove', e => {
+  document.querySelectorAll('.lab-card, .card, .contact').forEach(el => {
+    const r = el.getBoundingClientRect();
+    el.style.backgroundImage = `radial-gradient(320px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(198,210,225,0.11), transparent 70%)`;
+  });
+});
+</script>
 </body></script>
 
 <script>
