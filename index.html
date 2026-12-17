@@ -878,7 +878,7 @@ document.addEventListener('click', async function(e) {
   function setup(){
     if(actx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
-    audio.crossOrigin = 'anonymous'; actx = new AC(); const src = actx.createMediaElementSource(audio);
+    audio.crossOrigin = 'anonymous'; audio.crossOrigin = 'anonymous'; actx = new AC(); const src = actx.createMediaElementSource(audio);
     an = actx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.78;
     arr = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(actx.destination);
   }
@@ -1393,7 +1393,7 @@ document.addEventListener('click', async function(e) {
 в platforms; при наличии официального Telegram замените ссылку «Поделиться» на адрес канала. -->
 
 <script>
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => caches.keys().then(ks=>ks.forEach(k=>{if(k!=='salgir-v15')caches.delete(k)})); navigator.serviceWorker.register('./sw.js?v=15').catch(() => {})); }
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => caches.keys().then(ks=>ks.forEach(k=>{if(k!=='salgir-v17')caches.delete(k)})); navigator.serviceWorker.register('./sw.js?v=17').catch(() => {})); }
 <script>
 (function(){
   const LYR = "SALGIR — «Влюбился я»\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?\n\n[1 куплет]\nМожно время потратить на нервы,\nА можно временно стать суеверным,\nНо однажды в одну все сойдутся планеты,\nИ вы всё же найдёте того человека.\nОна вся такая — меня наполняет,\nДушою дурманя, открывшей все тайны.\nЯ буду до боли любовь её помнить,\nИ взгляд исподлобья — его, и не только.\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?\n\n[2 куплет]\nПросто будьте собой,\nНе стесняйтесь, не бойтесь и верьте,\nИ однажды судьба вам подарит того,\nЧью любовь ведь ничем не измерить.\nГде-то там далеко разгорится луна,\nЗвёзды канут на дно ретроградного дня,\nИ однажды пошлёт ангел с неба того,\nКто подарит всего вам себя самого.\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?";
@@ -1401,21 +1401,18 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => caches
   if(lb && bx) lb.onclick = e => { e.preventDefault(); if(!bx.textContent.trim()||bx.textContent.includes('скоро')) bx.textContent = LYR; const o = bx.style.display==='block'; bx.style.display = o?'none':'block'; lb.style.background = o?'transparent':'rgba(221,194,151,0.25)'; };
   const sb = document.getElementById('sgShareBtn');
   if(sb){
-    sb.onclick = async e => {
+    sb.onclick = e => {
       e.preventDefault(); e.stopPropagation();
       const u = location.href, encU = encodeURIComponent(u), encT = encodeURIComponent('SALGIR — «Влюбился я»');
-      if(navigator.share){
-        try{ await navigator.share({title:'SALGIR — «Влюбился я»', url:u}); return; }catch(er){ if(er&&er.name==='AbortError') return; }
-      }
       let ov = document.getElementById('sgShareOverlay');
       if(ov) ov.remove();
       ov = document.createElement('div');
       ov.id = 'sgShareOverlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);';
-      ov.innerHTML = `<div id="sgShareCard" style="width:100%;max-width:340px;background:#12100d;border:1px solid #ddc297;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px #000;">
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;padding:20px;';
+      ov.innerHTML = `<div style="width:100%;max-width:340px;background:#12100d;border:1px solid #ddc297;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px #000;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
           <span style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#ddc297;">Поделиться релизом</span>
-          <button type="button" id="sgCloseShare" style="background:none;border:none;color:#ddc297;font-size:18px;cursor:pointer;padding:2px 8px;">✕</button>
+          <button type="button" id="sgCloseShare" style="background:none;border:none;color:#ddc297;font-size:20px;cursor:pointer;padding:0 6px;">✕</button>
         </div>
         <div style="display:grid;gap:9px;">
           <a href="https://t.me{encU}&text=${encT}" target="_blank" rel="noopener" style="padding:11px;border-radius:10px;border:1px solid rgba(221,194,151,.35);color:#f5f0e8;font-size:13px;text-decoration:none;background:rgba(221,194,151,.08);">Telegram</a>
@@ -1428,7 +1425,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => caches
       ov.onclick = ev => { if(ev.target === ov) ov.remove(); };
       document.getElementById('sgCloseShare').onclick = () => ov.remove();
       document.getElementById('sgCopyRawBtn').onclick = async function(){
-        try{ await navigator.clipboard.writeText(u); this.textContent = '✓ Ссылка скопирована'; setTimeout(()=>ov.remove(), 900); }catch(_){ prompt('Smart Link:', u); }
+        try{ await navigator.clipboard.writeText(u); this.textContent = '✓ Ссылка скопирована'; setTimeout(()=>ov.remove(), 800); }catch(_){ prompt('Smart Link:', u); }
       };
     };
   }
