@@ -371,6 +371,40 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
+document.addEventListener('click', async function(e) {
+  const lBtn = e.target.closest('#sgLyricsBtn');
+  if (lBtn) {
+    e.preventDefault();
+    const lBox = document.getElementById('sgLyricsBox');
+    if (lBox) {
+      if (!lBox.textContent.trim()) {
+        lBox.textContent = "SALGIR — «Влюбился я»\n\nТекст песни скоро будет добавлен.";
+      }
+      const isOpen = lBox.style.display === 'block';
+      lBox.style.display = isOpen ? 'none' : 'block';
+      lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
+    }
+    return;
+  }
+  const sBtn = e.target.closest('#sgShareBtn');
+  if (sBtn) {
+    e.preventDefault();
+    const shareUrl = window.location.href;
+    const shareTitle = document.title || 'SALGIR';
+    if (navigator.share) {
+      try { await navigator.share({ title: shareTitle, url: shareUrl }); return; } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      const orig = sBtn.innerHTML;
+      sBtn.textContent = '✓ ССЫЛКА СКОПИРОВАНА';
+      setTimeout(() => { sBtn.innerHTML = orig; }, 2200);
+    } catch (_) {
+      prompt('Скопируйте Smart Link:', shareUrl);
+    }
+  }
+});
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
@@ -509,6 +543,40 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
+document.addEventListener('click', async function(e) {
+  const lBtn = e.target.closest('#sgLyricsBtn');
+  if (lBtn) {
+    e.preventDefault();
+    const lBox = document.getElementById('sgLyricsBox');
+    if (lBox) {
+      if (!lBox.textContent.trim()) {
+        lBox.textContent = "SALGIR — «Влюбился я»\n\nТекст песни скоро будет добавлен.";
+      }
+      const isOpen = lBox.style.display === 'block';
+      lBox.style.display = isOpen ? 'none' : 'block';
+      lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
+    }
+    return;
+  }
+  const sBtn = e.target.closest('#sgShareBtn');
+  if (sBtn) {
+    e.preventDefault();
+    const shareUrl = window.location.href;
+    const shareTitle = document.title || 'SALGIR';
+    if (navigator.share) {
+      try { await navigator.share({ title: shareTitle, url: shareUrl }); return; } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      const orig = sBtn.innerHTML;
+      sBtn.textContent = '✓ ССЫЛКА СКОПИРОВАНА';
+      setTimeout(() => { sBtn.innerHTML = orig; }, 2200);
+    } catch (_) {
+      prompt('Скопируйте Smart Link:', shareUrl);
+    }
+  }
+});
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
@@ -746,6 +814,40 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
+document.addEventListener('click', async function(e) {
+  const lBtn = e.target.closest('#sgLyricsBtn');
+  if (lBtn) {
+    e.preventDefault();
+    const lBox = document.getElementById('sgLyricsBox');
+    if (lBox) {
+      if (!lBox.textContent.trim()) {
+        lBox.textContent = "SALGIR — «Влюбился я»\n\nТекст песни скоро будет добавлен.";
+      }
+      const isOpen = lBox.style.display === 'block';
+      lBox.style.display = isOpen ? 'none' : 'block';
+      lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
+    }
+    return;
+  }
+  const sBtn = e.target.closest('#sgShareBtn');
+  if (sBtn) {
+    e.preventDefault();
+    const shareUrl = window.location.href;
+    const shareTitle = document.title || 'SALGIR';
+    if (navigator.share) {
+      try { await navigator.share({ title: shareTitle, url: shareUrl }); return; } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      const orig = sBtn.innerHTML;
+      sBtn.textContent = '✓ ССЫЛКА СКОПИРОВАНА';
+      setTimeout(() => { sBtn.innerHTML = orig; }, 2200);
+    } catch (_) {
+      prompt('Скопируйте Smart Link:', shareUrl);
+    }
+  }
+});
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
