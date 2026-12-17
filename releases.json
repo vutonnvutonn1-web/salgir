@@ -1,0 +1,40 @@
+{
+    "artist":  "SALGIR",
+    "default_track":  "vlyubilsya-ya",
+    "tracks":  [
+                   {
+                       "slug":  "vlyubilsya-ya",
+                       "title":  "Влюбился я",
+                       "subtitle":  "Официальный релиз · Доступен на всех площадках",
+                       "vol":  "01 single / Vol. 001",
+                       "cover":  "cover.jpg?v=9",
+                       "audio":  "audio/vlyubilsya-ya.mp3",
+                       "links":  {
+                                     "yandex":  "https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop\u0026utm_medium=copy_link",
+                                     "vk":  "https://vk.ru/salgirclub",
+                                     "spotify":  "https://open.spotify.com/track/7Ch18CAy5SZM7A2VJ4jHk7",
+                                     "apple":  "https://music.apple.com/us/album/%D0%B2%D0%BB%D1%8E%D0%B1%D0%B8%D0%BB%D1%81%D1%8F-%D1%8F-single/1854083518"
+                                 }
+                   }
+               ],
+    "visuals":  [
+                    {
+                        "id":  "SG-01",
+                        "title":  "Канавки света",
+                        "desc":  "Визуальный этюд / без звука · Студийная серия 01",
+                        "src":  ""
+                    },
+                    {
+                        "id":  "SG-02",
+                        "title":  "Хром в движении",
+                        "desc":  "Визуальный этюд / без звука · Студийная серия 02",
+                        "src":  ""
+                    },
+                    {
+                        "id":  "SG-03",
+                        "title":  "Янтарный след",
+                        "desc":  "Визуальный этюд / без звука · Студийная серия 03",
+                        "src":  ""
+                    }
+                ]
+}
