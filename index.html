@@ -888,19 +888,19 @@ img[src*="hero-portrait"] {
       }
     }
 
-    btn.onclick = null;
-    btn.onpointerup = function(e){
+    btn.onpointerup = null;
+    btn.onclick = function(e){
       e.preventDefault();
       e.stopPropagation();
-      const now = Date.now();
-      if(now - lastTap < 180) return;
-      lastTap = now;
       ensureFFT();
       if(actx && actx.state === 'suspended') actx.resume().catch(()=>{});
       if(audio.paused){
-        audio.play().catch(()=>{});
+        btn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+        audio.play().then(syncUI).catch(()=>{ btn.innerHTML = '&#9654;&#xFE0E;'; });
       } else {
         audio.pause();
+        btn.innerHTML = '&#9654;&#xFE0E;';
+        syncUI();
       }
     };
 
