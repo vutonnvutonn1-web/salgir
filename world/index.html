@@ -2,9 +2,9 @@
 <html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>SALGIR · 3D WORLD GLOBE</title>
 <style>
-:root{--bg:#050506;--card:#0d0d10;--gold:#c81e37;--gold2:#f4f6f9;--muted:rgba(245,240,232,.58);--line:rgba(200,30,55,.22)}
+:root{--bg:#050609;--card:#0b0d14;--gold:#3b6ef5;--gold2:#eaf0fa;--muted:rgba(245,240,232,.58);--line:rgba(59,110,245,.22)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:radial-gradient(circle at 50% 25%,#130f14 0%,#050506 72%);color:#f5f0e8;min-height:100vh;padding:20px 16px 50px}
+body{background:radial-gradient(circle at 50% 25%,#10141e 0%,#050609 72%);color:#f5f0e8;min-height:100vh;padding:20px 16px 50px}
 .wrap{max-width:1020px;margin:0 auto}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .back{font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
@@ -16,10 +16,10 @@ h1{font-size:24px;font-weight:500;margin-bottom:6px}.sub{font-size:13px;color:va
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .card h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-input{width:100%;padding:11px 12px;border-radius:10px;background:#050506;border:1px solid var(--line);color:#f5f0e8;font-size:13px}
+input{width:100%;padding:11px 12px;border-radius:10px;background:#050609;border:1px solid var(--line);color:#f5f0e8;font-size:13px}
 .btn{width:100%;padding:12px 16px;border-radius:999px;background:var(--gold);border:none;color:#ffffff;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .feed{max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.feed-item{font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(200,30,55,.12)}.feed-item strong{color:var(--gold)}
+.feed-item{font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(59,110,245,.12)}.feed-item strong{color:var(--gold)}
 
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.038;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.045;background-image:radial-gradient(rgba(220,232,248,.18) 1px,transparent 0);background-size:3px 3px;}
@@ -68,31 +68,31 @@ function draw(){
   const w=cvs.width=cvs.clientWidth||800,h=cvs.height=cvs.clientHeight||460,cx=w/2,cy=h/2,R=Math.min(w,h)*0.41;
   ctx.clearRect(0,0,w,h);
   if(tLng!==null){rotLng+=(tLng-rotLng)*0.08;rotLat+=(tLat-rotLat)*0.08;if(Math.abs(tLng-rotLng)<0.2)tLng=null;}else if(!drag)rotLng+=0.14;
-  const atm=ctx.createRadialGradient(cx,cy,R*0.88,cx,cy,R*1.14);atm.addColorStop(0,'rgba(200,30,55,0.16)');atm.addColorStop(1,'rgba(200,30,55,0)');
+  const atm=ctx.createRadialGradient(cx,cy,R*0.88,cx,cy,R*1.14);atm.addColorStop(0,'rgba(59,110,245,0.16)');atm.addColorStop(1,'rgba(59,110,245,0)');
   ctx.fillStyle=atm;ctx.beginPath();ctx.arc(cx,cy,R*1.14,0,Math.PI*2);ctx.fill();
-  const sph=ctx.createRadialGradient(cx-R*0.28,cy-R*0.28,R*0.1,cx,cy,R);sph.addColorStop(0,'#141116');sph.addColorStop(1,'#090807');
-  ctx.fillStyle=sph;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(200,30,55,0.34)';ctx.lineWidth=1.2;ctx.stroke();
+  const sph=ctx.createRadialGradient(cx-R*0.28,cy-R*0.28,R*0.1,cx,cy,R);sph.addColorStop(0,'#111520');sph.addColorStop(1,'#090807');
+  ctx.fillStyle=sph;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(59,110,245,0.34)';ctx.lineWidth=1.2;ctx.stroke();
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,R-0.5,0,Math.PI*2);ctx.clip();
-  ctx.strokeStyle='rgba(200,30,55,0.08)';ctx.lineWidth=0.8;
+  ctx.strokeStyle='rgba(59,110,245,0.08)';ctx.lineWidth=0.8;
   for(let la=-60;la<=60;la+=30){ctx.beginPath();let s=0;for(let ln=-180;ln<=180;ln+=5){const p=proj(la,ln,cx,cy,R);if(p.z>0){s?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);s=1;}else s=0;}ctx.stroke();}
   for(let ln=-180;ln<180;ln+=30){ctx.beginPath();let s=0;for(let la=-85;la<=85;la+=5){const p=proj(la,ln,cx,cy,R);if(p.z>0){s?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);s=1;}else s=0;}ctx.stroke();}
   LAND.forEach(poly=>{
     ctx.beginPath();let vis=0;
     poly.forEach((pt,i)=>{const p=proj(pt[0],pt[1],cx,cy,R);if(p.z>-0.15)vis++;i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});
-    if(vis>1){ctx.fillStyle='rgba(200,30,55,0.13)';ctx.strokeStyle='rgba(200,30,55,0.42)';ctx.lineWidth=1.1;ctx.fill();ctx.stroke();}
+    if(vis>1){ctx.fillStyle='rgba(59,110,245,0.13)';ctx.strokeStyle='rgba(59,110,245,0.42)';ctx.lineWidth=1.1;ctx.fill();ctx.stroke();}
   });
   const pins=getPins(),home=proj(50.59,36.58,cx,cy,R);
   pins.forEach(pin=>{
     if(pin.city==='Белгород')return;const d=proj(pin.lat,pin.lng,cx,cy,R);
-    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(200,30,55,0.48)';ctx.lineWidth=1.2;ctx.stroke();}
+    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(59,110,245,0.48)';ctx.lineWidth=1.2;ctx.stroke();}
   });
   const pulse=(Math.sin(performance.now()*0.005)+1)*0.5;
   pins.forEach(pin=>{
     const p=proj(pin.lat,pin.lng,cx,cy,R);
     if(p.z>0.06){
-      ctx.beginPath();ctx.arc(p.x,p.y,5+pulse*6,0,Math.PI*2);ctx.strokeStyle='rgba(200,30,55,'+(0.55*(1-pulse))+')';ctx.lineWidth=1.2;ctx.stroke();
-      ctx.beginPath();ctx.arc(p.x,p.y,pin.city==='Белгород'?4.5:3.4,0,Math.PI*2);ctx.fillStyle='#f4f6f9';ctx.fill();
-      ctx.font='600 10px -apple-system,sans-serif';ctx.fillStyle='#c81e37';ctx.fillText(pin.city.toUpperCase(),p.x+8,p.y+3);
+      ctx.beginPath();ctx.arc(p.x,p.y,5+pulse*6,0,Math.PI*2);ctx.strokeStyle='rgba(59,110,245,'+(0.55*(1-pulse))+')';ctx.lineWidth=1.2;ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,pin.city==='Белгород'?4.5:3.4,0,Math.PI*2);ctx.fillStyle='#eaf0fa';ctx.fill();
+      ctx.font='600 10px -apple-system,sans-serif';ctx.fillStyle='#3b6ef5';ctx.fillText(pin.city.toUpperCase(),p.x+8,p.y+3);
     }
   });
   ctx.restore();requestAnimationFrame(draw);
