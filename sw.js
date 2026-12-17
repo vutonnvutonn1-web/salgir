@@ -4,7 +4,7 @@ const ASSETS = [
   './index.html',
   './releases.json',
   './cover.jpg?v=9',
-  './hero-portrait.jpg?v=2',
+  './hero-portrait.png?v=2',
   './audio/vlyubilsya-ya.mp3'
 ];
 
