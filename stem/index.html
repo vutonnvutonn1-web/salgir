@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SALGIR · STEM PLAYER</title>
+<style>
+  :root { --bg:#080706; --panel:#12100d; --gold:#ddc297; --gold2:#fff1d6; --muted:rgba(245,240,232,.55); --line:rgba(221,194,151,.22); }
+  * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-user-select:none; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  body { background:radial-gradient(circle at 50% 15%, #1d1812 0%, #080706 65%); color:#f5f0e8; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:22px 16px 34px; }
+  .top { width:100%; max-width:440px; display:flex; justify-content:space-between; align-items:center; }
+  .tag { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+  .back { font-size:11px; color:var(--muted); text-decoration:none; border:1px solid var(--line); padding:5px 11px; border-radius:999px; }
+  .device { width:100%; max-width:420px; background:linear-gradient(165deg,#181511,#0c0b09); border:1px solid rgba(221,194,151,.28); border-radius:36px; padding:26px 22px; box-shadow:0 30px 70px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08); }
+  .track-head { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .track-head img { width:56px; height:56px; border-radius:14px; object-fit:cover; border:1px solid rgba(221,194,151,.4); }
+  .track-title { font-size:17px; font-weight:600; letter-spacing:.02em; }
+  .track-sub { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-top:3px; }
+  .sliders { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; height:240px; margin:18px 0 22px; }
+  .ch { background:#090807; border:1px solid var(--line); border-radius:20px; position:relative; overflow:hidden; touch-action:none; cursor:ns-resize; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding-bottom:12px; }
+  .fill { position:absolute; left:0; right:0; bottom:0; height:100%; background:linear-gradient(180deg, rgba(221,194,151,.55), rgba(221,194,151,.14)); border-top:2px solid var(--gold2); box-shadow:0 -6px 20px rgba(221,194,151,.35); pointer-events:none; transition:height .06s linear; }
+  .ch-label { position:relative; z-index:2; font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold2); writing-mode:vertical-rl; transform:rotate(180deg); margin-bottom:8px; pointer-events:none; }
+  .ch-val { position:relative; z-index:2; font-size:10px; color:var(--muted); pointer-events:none; }
+  .controls { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
+  .pill-btn { padding:11px 10px; border-radius:14px; border:1px solid var(--line); background:rgba(221,194,151,.07); color:var(--gold); font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; text-align:center; }
+  .pill-btn.active { background:var(--gold); color:#090807; border-color:var(--gold); box-shadow:0 0 20px rgba(221,194,151,.4); }
+  .play-core { width:64px; height:64px; border-radius:50%; background:var(--gold); border:none; color:#090807; font-size:20px; font-weight:700; cursor:pointer; box-shadow:0 0 28px rgba(221,194,151,.45); display:flex; align-items:center; justify-content:center; }
+  .hint { font-size:11px; color:var(--muted); text-align:center; margin-top:16px; line-height:1.45; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="tag">SALGIR · STEM ENGINE</span>
+  <a class="back" href="https://vutonnvutonn1-web.github.io/salgir">← На сайт</a>
+</div>
+
+<div class="device">
+  <div class="track-head">
+    <img id="stCover" src="https://vutonnvutonn1-web.github.io/salgir/cover.jpg?v=9" alt="Cover">
+    <div>
+      <div class="track-title" id="stTitle">Влюбился я</div>
+      <div class="track-sub">4-CHANNEL INTERACTIVE MIX</div>
+    </div>
+  </div>
+
+  <div class="sliders" id="slidersBox">
+    <div class="ch" data-idx="0"><div class="fill" id="fill0"></div><span class="ch-label">BASS</span><span class="ch-val" id="val0">100%</span></div>
+    <div class="ch" data-idx="1"><div class="fill" id="fill1"></div><span class="ch-label">DRUMS</span><span class="ch-val" id="val1">100%</span></div>
+    <div class="ch" data-idx="2"><div class="fill" id="fill2"></div><span class="ch-label">VOCALS</span><span class="ch-val" id="val2">100%</span></div>
+    <div class="ch" data-idx="3"><div class="fill" id="fill3"></div><span class="ch-label">SYNTH</span><span class="ch-val" id="val3">100%</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="pill-btn" id="slowBtn" type="button">Slowed + Reverb</button>
+    <button class="play-core" id="playBtn" type="button">&#9654;&#xFE0E;</button>
+    <button class="pill-btn" id="resetBtn" type="button">Reset Mix</button>
+  </div>
+
+  <div class="hint">Проведи пальцем вверх или вниз по дорожкам, чтобы изолировать вокал, бит или включить Slowed + Reverb</div>
+</div>
+
+<div style="font-size:11px;color:var(--muted);letter-spacing:.08em;">SALGIR STUDIO · WEB AUDIO DSP</div>
+
+<audio id="audioEl" crossorigin="anonymous" loop playsinline src="https://vutonnvutonn1-web.github.io/salgir/audio/vlyubilsya-ya.mp3"></audio>
+
+<script>
+const audio = document.getElementById('audioEl');
+const playBtn = document.getElementById('playBtn');
+const slowBtn = document.getElementById('slowBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+// Подтягиваем актуальный релиз с основного сайта SALGIR
+(async function syncMainTrack(){
+  try {
+    const r = await fetch('https://vutonnvutonn1-web.github.io/salgir/releases.json?v=' + Date.now());
+    const d = await r.json();
+    const tr = (d.tracks || []).find(t => t.slug === d.default_track) || (d.tracks || [])[0];
+    if (tr) {
+      document.getElementById('stTitle').textContent = tr.title;
+      if (tr.cover) document.getElementById('stCover').src = 'https://vutonnvutonn1-web.github.io/salgir' + tr.cover;
+      if (tr.audio) audio.src = 'https://vutonnvutonn1-web.github.io/salgir' + tr.audio;
+    }
+  } catch (_) {}
+})();
+
+let ctx = null, filters = [], gains = [], wetGain = null, isSlowed = false;
+const levels = [1, 1, 1, 1];
+
+function initDSP() {
+  if (ctx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  const src = ctx.createMediaElementSource(audio);
+
+  // 4 частотно-разделённых стэма: Sub Bass (90Hz), Punch/Drums (250Hz), Vocals (1400Hz), Air/Synth (6500Hz)
+  const specs = [
+    { type: 'lowpass', freq: 140, q: 0.9 },
+    { type: 'bandpass', freq: 320, q: 1.1 },
+    { type: 'bandpass', freq: 1650, q: 0.85 },
+    { type: 'highpass', freq: 4200, q: 0.8 }
+  ];
+
+  // Импульсный студийный ревербератор для режима Slowed + Reverb
+  const convolver = ctx.createConvolver();
+  const rate = ctx.sampleRate, len = rate * 2.2;
+  const impulse = ctx.createBuffer(2, len, rate);
+  for (let c = 0; c < 2; c++) {
+    const chData = impulse.getChannelData(c);
+    for (let i = 0; i < len; i++) chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+  }
+  convolver.buffer = impulse;
+  wetGain = ctx.createGain();
+  wetGain.gain.value = 0.0;
+  convolver.connect(wetGain);
+  wetGain.connect(ctx.destination);
+
+  specs.forEach((sp, i) => {
+    const f = ctx.createBiquadFilter();
+    f.type = sp.type; f.frequency.value = sp.freq; f.Q.value = sp.q;
+    const g = ctx.createGain();
+    g.gain.value = levels[i] * 1.35;
+    src.connect(f);
+    f.connect(g);
+    g.connect(ctx.destination);
+    g.connect(convolver);
+    filters.push(f);
+    gains.push(g);
+  });
+}
+
+function setChannelLevel(idx, val) {
+  const clamped = Math.max(0, Math.min(1, val));
+  levels[idx] = clamped;
+  document.getElementById('fill' + idx).style.height = Math.round(clamped * 100) + '%';
+  document.getElementById('val' + idx).textContent = Math.round(clamped * 100) + '%';
+  if (gains[idx]) gains[idx].gain.setTargetAtTime(clamped * 1.35, ctx.currentTime, 0.02);
+}
+
+// Сенсорное и мышиное управление слайдерами
+document.querySelectorAll('.ch').forEach(ch => {
+  const idx = Number(ch.dataset.idx);
+  let active = false;
+  const updateFromPointer = (clientY) => {
+    const rect = ch.getBoundingClientRect();
+    const ratio = 1 - (clientY - rect.top) / rect.height;
+    setChannelLevel(idx, ratio);
+  };
+  ch.addEventListener('pointerdown', e => { active = true; ch.setPointerCapture(e.pointerId); updateFromPointer(e.clientY); });
+  ch.addEventListener('pointermove', e => { if (active) updateFromPointer(e.clientY); });
+  ch.addEventListener('pointerup', () => { active = false; });
+});
+
+playBtn.addEventListener('click', async () => {
+  initDSP();
+  if (ctx.state === 'suspended') await ctx.resume();
+  if (audio.paused) {
+    await audio.play();
+    playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+  } else {
+    audio.pause();
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+  }
+});
+
+slowBtn.addEventListener('click', () => {
+  initDSP();
+  isSlowed = !isSlowed;
+  slowBtn.classList.toggle('active', isSlowed);
+  audio.preservesPitch = false;
+  audio.playbackRate = isSlowed ? 0.85 : 1.0;
+  if (wetGain) wetGain.gain.setTargetAtTime(isSlowed ? 0.42 : 0.0, ctx.currentTime, 0.08);
+});
+
+resetBtn.addEventListener('click', () => {
+  [0, 1, 2, 3].forEach(i => setChannelLevel(i, 1));
+  if (isSlowed) slowBtn.click();
+});
+</script>
+</body>
+</html>
