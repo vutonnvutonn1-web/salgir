@@ -444,6 +444,65 @@ img[src*="hero-portrait"] {
     }
   });
 })();
+// === SALGIR Live Bars & Timecode Driver ===
+(function initLiveBarsDriver(){
+  const sgAudio = document.getElementById('sgAudio');
+  const barsWrap = document.getElementById('sgWaveBars') || document.querySelector('#sgStudioPlayer [style*="gap:3px"], #sgStudioPlayer [style*="gap: 3px"]');
+  const timeEl = document.getElementById('sgTimeLabel') || Array.from(document.querySelectorAll('#sgStudioPlayer span, #sgStudioPlayer div')).find(el => /\d{2}:\d{2}\s*\/\s*\d{2}:\d{2}/.test(el.textContent || ''));
+  if (!sgAudio) return;
+
+  const bars = barsWrap ? Array.from(barsWrap.children) : [];
+  let rafId = null;
+
+  function fmt(sec) {
+    const s = Math.floor(sec || 0);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function tick() {
+    if (!sgAudio.paused) {
+      const dur = sgAudio.duration || 45;
+      const cur = sgAudio.currentTime || 0;
+      const prog = Math.min(1, cur / dur);
+      if (timeEl) timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+
+      const t = performance.now() * 0.0075;
+      bars.forEach((b, i) => {
+        const wave = Math.abs(Math.sin(t + i * 0.38) * Math.cos(t * 0.65 - i * 0.19));
+        const h = Math.round(4 + wave * 24);
+        b.style.height = h + 'px';
+        b.style.background = (i / Math.max(1, bars.length)) <= prog ? '#ddc297' : 'rgba(221,194,151,0.24)';
+      });
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  sgAudio.addEventListener('play', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  });
+
+  sgAudio.addEventListener('pause', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    bars.forEach(b => { b.style.height = '4px'; });
+  });
+
+  sgAudio.addEventListener('ended', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    bars.forEach(b => { b.style.height = '4px'; b.style.background = 'rgba(221,194,151,0.24)'; });
+    if (timeEl) timeEl.textContent = `00:00 / ${fmt(sgAudio.duration || 45)}`;
+  });
+
+  // Перемотка кликом по шкале столбиков
+  if (barsWrap) {
+    barsWrap.style.cursor = 'pointer';
+    barsWrap.addEventListener('click', (e) => {
+      const rect = barsWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      sgAudio.currentTime = ratio * (sgAudio.duration || 45);
+    });
+  }
+})();
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -723,6 +782,65 @@ document.addEventListener('click', async function(e) {
       try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
     }
   });
+})();
+// === SALGIR Live Bars & Timecode Driver ===
+(function initLiveBarsDriver(){
+  const sgAudio = document.getElementById('sgAudio');
+  const barsWrap = document.getElementById('sgWaveBars') || document.querySelector('#sgStudioPlayer [style*="gap:3px"], #sgStudioPlayer [style*="gap: 3px"]');
+  const timeEl = document.getElementById('sgTimeLabel') || Array.from(document.querySelectorAll('#sgStudioPlayer span, #sgStudioPlayer div')).find(el => /\d{2}:\d{2}\s*\/\s*\d{2}:\d{2}/.test(el.textContent || ''));
+  if (!sgAudio) return;
+
+  const bars = barsWrap ? Array.from(barsWrap.children) : [];
+  let rafId = null;
+
+  function fmt(sec) {
+    const s = Math.floor(sec || 0);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function tick() {
+    if (!sgAudio.paused) {
+      const dur = sgAudio.duration || 45;
+      const cur = sgAudio.currentTime || 0;
+      const prog = Math.min(1, cur / dur);
+      if (timeEl) timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+
+      const t = performance.now() * 0.0075;
+      bars.forEach((b, i) => {
+        const wave = Math.abs(Math.sin(t + i * 0.38) * Math.cos(t * 0.65 - i * 0.19));
+        const h = Math.round(4 + wave * 24);
+        b.style.height = h + 'px';
+        b.style.background = (i / Math.max(1, bars.length)) <= prog ? '#ddc297' : 'rgba(221,194,151,0.24)';
+      });
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  sgAudio.addEventListener('play', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  });
+
+  sgAudio.addEventListener('pause', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    bars.forEach(b => { b.style.height = '4px'; });
+  });
+
+  sgAudio.addEventListener('ended', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    bars.forEach(b => { b.style.height = '4px'; b.style.background = 'rgba(221,194,151,0.24)'; });
+    if (timeEl) timeEl.textContent = `00:00 / ${fmt(sgAudio.duration || 45)}`;
+  });
+
+  // Перемотка кликом по шкале столбиков
+  if (barsWrap) {
+    barsWrap.style.cursor = 'pointer';
+    barsWrap.addEventListener('click', (e) => {
+      const rect = barsWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      sgAudio.currentTime = ratio * (sgAudio.duration || 45);
+    });
+  }
 })();
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
@@ -1101,6 +1219,65 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
       try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
     }
   });
+})();
+// === SALGIR Live Bars & Timecode Driver ===
+(function initLiveBarsDriver(){
+  const sgAudio = document.getElementById('sgAudio');
+  const barsWrap = document.getElementById('sgWaveBars') || document.querySelector('#sgStudioPlayer [style*="gap:3px"], #sgStudioPlayer [style*="gap: 3px"]');
+  const timeEl = document.getElementById('sgTimeLabel') || Array.from(document.querySelectorAll('#sgStudioPlayer span, #sgStudioPlayer div')).find(el => /\d{2}:\d{2}\s*\/\s*\d{2}:\d{2}/.test(el.textContent || ''));
+  if (!sgAudio) return;
+
+  const bars = barsWrap ? Array.from(barsWrap.children) : [];
+  let rafId = null;
+
+  function fmt(sec) {
+    const s = Math.floor(sec || 0);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function tick() {
+    if (!sgAudio.paused) {
+      const dur = sgAudio.duration || 45;
+      const cur = sgAudio.currentTime || 0;
+      const prog = Math.min(1, cur / dur);
+      if (timeEl) timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+
+      const t = performance.now() * 0.0075;
+      bars.forEach((b, i) => {
+        const wave = Math.abs(Math.sin(t + i * 0.38) * Math.cos(t * 0.65 - i * 0.19));
+        const h = Math.round(4 + wave * 24);
+        b.style.height = h + 'px';
+        b.style.background = (i / Math.max(1, bars.length)) <= prog ? '#ddc297' : 'rgba(221,194,151,0.24)';
+      });
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  sgAudio.addEventListener('play', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  });
+
+  sgAudio.addEventListener('pause', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    bars.forEach(b => { b.style.height = '4px'; });
+  });
+
+  sgAudio.addEventListener('ended', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    bars.forEach(b => { b.style.height = '4px'; b.style.background = 'rgba(221,194,151,0.24)'; });
+    if (timeEl) timeEl.textContent = `00:00 / ${fmt(sgAudio.duration || 45)}`;
+  });
+
+  // Перемотка кликом по шкале столбиков
+  if (barsWrap) {
+    barsWrap.style.cursor = 'pointer';
+    barsWrap.addEventListener('click', (e) => {
+      const rect = barsWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      sgAudio.currentTime = ratio * (sgAudio.duration || 45);
+    });
+  }
 })();
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
