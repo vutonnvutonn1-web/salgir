@@ -876,7 +876,7 @@ document.addEventListener('click', async function(e) {
   let actx, an, arr, raf = 0;
   const fmt = s => !isFinite(s) ? '00:00' : String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
   function setup(){
-    if(actx || isMob) return;
+    if(actx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
     actx = new AC(); const src = actx.createMediaElementSource(audio);
     an = actx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.78;
@@ -911,7 +911,7 @@ document.addEventListener('click', async function(e) {
   audio.addEventListener('pause', ()=>{ setIc(false); cancelAnimationFrame(raf); draw(); if('mediaSession' in navigator) try{navigator.mediaSession.playbackState='paused';}catch(_){} });
   audio.addEventListener('ended', ()=>{ setIc(false); cancelAnimationFrame(raf); draw(); });
   cvs.addEventListener('click', e=>{ if(!audio.duration) return; const r=cvs.getBoundingClientRect(); audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration; draw(); });
-  audio.addEventListener('loadedmetadata', draw); window.addEventListener('resize', draw); draw();
+  audio.addEventListener('loadedmetadata', draw); document.addEventListener('visibilitychange', ()=>{ if(actx && actx.state==='suspended' && !audio.paused) actx.resume().catch(()=>{}); }); window.addEventListener('resize', draw); draw();
 })();
 </script>
 </section>
@@ -1400,7 +1400,30 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => naviga
   const lb = document.getElementById('sgLyricsBtn'), bx = document.getElementById('sgLyricsBox');
   if(lb && bx) lb.onclick = e => { e.preventDefault(); if(!bx.textContent.trim()||bx.textContent.includes('скоро')) bx.textContent = LYR; const o = bx.style.display==='block'; bx.style.display = o?'none':'block'; lb.style.background = o?'transparent':'rgba(221,194,151,0.25)'; };
   const sb = document.getElementById('sgShareBtn');
-  if(sb) sb.onclick = async e => { e.preventDefault(); const u = location.href; if(navigator.share){ try{ await navigator.share({title:'SALGIR — «Влюбился я»', text:'Слушать на всех площадках:', url:u}); return; }catch(er){ if(er&&er.name==='AbortError') return; } } try{ await navigator.clipboard.writeText(u); const o=sb.innerHTML; sb.textContent='✓ ССЫЛКА СКОПИРОВАНА'; setTimeout(()=>sb.innerHTML=o,2200); }catch(_){ prompt('Smart Link:',u); } };
+  if(sb){
+    const menu = document.createElement('div');
+    menu.id = 'sgShareMenu';
+    menu.style.cssText = 'display:none;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-end;';
+    sb.parentNode.parentNode.after(menu);
+    sb.onclick = async e => {
+      e.preventDefault();
+      const u = location.href, encU = encodeURIComponent(u), encT = encodeURIComponent('SALGIR — «Влюбился я»');
+      if(navigator.share){
+        try{ await navigator.share({title:'SALGIR — «Влюбился я»', url:u}); return; }catch(er){ if(er&&er.name==='AbortError') return; }
+      }
+      if(menu.style.display === 'flex'){ menu.style.display = 'none'; return; }
+      menu.innerHTML = [
+        `<a href="https://t.me{encU}&text=${encT}" target="_blank" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(221,194,151,.35);color:#ddc297;font-size:11px;text-decoration:none;">Telegram</a>`,
+        `<a href="https://vk.com{encU}" target="_blank" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(221,194,151,.35);color:#ddc297;font-size:11px;text-decoration:none;">ВКонтакте</a>`,
+        `<a href="https://whatsapp.com{encT}%20${encU}" target="_blank" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(221,194,151,.35);color:#ddc297;font-size:11px;text-decoration:none;">WhatsApp</a>`,
+        `<button type="button" id="sgCopyRawBtn" style="padding:5px 10px;border-radius:999px;background:rgba(221,194,151,.18);border:1px solid #ddc297;color:#fff;font-size:11px;cursor:pointer;">Копировать</button>`
+      ].join('');
+      menu.style.display = 'flex';
+      document.getElementById('sgCopyRawBtn').onclick = async function(){
+        try{ await navigator.clipboard.writeText(u); this.textContent = '✓ Скопировано'; }catch(_){ prompt('Smart Link:', u); }
+      };
+    };
+  }
 })();
 </script>
 </body></script>
