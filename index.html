@@ -371,6 +371,30 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR LockScreen MediaSession API ===
+function updateLockScreenMedia(track) {
+  if (!('mediaSession' in navigator) || !track) return;
+  try {
+    const absCover = new URL(track.cover || 'cover.jpg?v=9', window.location.href).href;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title || 'Влюбился я',
+      artist: 'SALGIR',
+      album: (track.vol || 'SALGIR Studio').toUpperCase(),
+      artwork: [
+        { src: absCover, sizes: '512x512', type: 'image/jpeg' },
+        { src: absCover, sizes: '256x256', type: 'image/jpeg' }
+      ]
+    });
+    const sgAudio = document.getElementById('sgAudio');
+    const playBtn = document.getElementById('sgPlayBtn');
+    if (sgAudio) {
+      navigator.mediaSession.setActionHandler('play', () => { sgAudio.play(); if (playBtn) playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;'; });
+      navigator.mediaSession.setActionHandler('pause', () => { sgAudio.pause(); if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;'; });
+      navigator.mediaSession.setActionHandler('seekbackward', (d) => { sgAudio.currentTime = Math.max(0, sgAudio.currentTime - (d.seekOffset || 5)); });
+      navigator.mediaSession.setActionHandler('seekforward', (d) => { sgAudio.currentTime = Math.min(sgAudio.duration || 45, sgAudio.currentTime + (d.seekOffset || 5)); });
+    }
+  } catch (_) {}
+}
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -543,6 +567,30 @@ document.addEventListener('click', async function(e) {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR LockScreen MediaSession API ===
+function updateLockScreenMedia(track) {
+  if (!('mediaSession' in navigator) || !track) return;
+  try {
+    const absCover = new URL(track.cover || 'cover.jpg?v=9', window.location.href).href;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title || 'Влюбился я',
+      artist: 'SALGIR',
+      album: (track.vol || 'SALGIR Studio').toUpperCase(),
+      artwork: [
+        { src: absCover, sizes: '512x512', type: 'image/jpeg' },
+        { src: absCover, sizes: '256x256', type: 'image/jpeg' }
+      ]
+    });
+    const sgAudio = document.getElementById('sgAudio');
+    const playBtn = document.getElementById('sgPlayBtn');
+    if (sgAudio) {
+      navigator.mediaSession.setActionHandler('play', () => { sgAudio.play(); if (playBtn) playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;'; });
+      navigator.mediaSession.setActionHandler('pause', () => { sgAudio.pause(); if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;'; });
+      navigator.mediaSession.setActionHandler('seekbackward', (d) => { sgAudio.currentTime = Math.max(0, sgAudio.currentTime - (d.seekOffset || 5)); });
+      navigator.mediaSession.setActionHandler('seekforward', (d) => { sgAudio.currentTime = Math.min(sgAudio.duration || 45, sgAudio.currentTime + (d.seekOffset || 5)); });
+    }
+  } catch (_) {}
+}
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -696,7 +744,7 @@ let films = [
     function selectTrack(track, pushState = false) {
       if (!track) return;
       currentTrack = track;
-      document.title = `SALGIR — «${track.title}»`;
+      document.title = `SALGIR — «${track.title}»`; updateLockScreenMedia(track);
       const h3 = $('#music h3');
       if (h3) h3.textContent = `SALGIR — «${track.title}»`;
       const cov = $('#music img');
@@ -814,6 +862,30 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR LockScreen MediaSession API ===
+function updateLockScreenMedia(track) {
+  if (!('mediaSession' in navigator) || !track) return;
+  try {
+    const absCover = new URL(track.cover || 'cover.jpg?v=9', window.location.href).href;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title || 'Влюбился я',
+      artist: 'SALGIR',
+      album: (track.vol || 'SALGIR Studio').toUpperCase(),
+      artwork: [
+        { src: absCover, sizes: '512x512', type: 'image/jpeg' },
+        { src: absCover, sizes: '256x256', type: 'image/jpeg' }
+      ]
+    });
+    const sgAudio = document.getElementById('sgAudio');
+    const playBtn = document.getElementById('sgPlayBtn');
+    if (sgAudio) {
+      navigator.mediaSession.setActionHandler('play', () => { sgAudio.play(); if (playBtn) playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;'; });
+      navigator.mediaSession.setActionHandler('pause', () => { sgAudio.pause(); if (playBtn) playBtn.innerHTML = '&#9654;&#xFE0E;'; });
+      navigator.mediaSession.setActionHandler('seekbackward', (d) => { sgAudio.currentTime = Math.max(0, sgAudio.currentTime - (d.seekOffset || 5)); });
+      navigator.mediaSession.setActionHandler('seekforward', (d) => { sgAudio.currentTime = Math.min(sgAudio.duration || 45, sgAudio.currentTime + (d.seekOffset || 5)); });
+    }
+  } catch (_) {}
+}
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
