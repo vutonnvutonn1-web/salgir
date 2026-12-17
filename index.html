@@ -320,8 +320,12 @@ img[src*="hero-portrait"] {
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px;border-top:1px solid rgba(221,194,151,.14);">
     <span id="sgVolBadge" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(221,194,151,.7);">01 SINGLE · VOL. 001</span>
-    <button id="sgShareBtn" type="button" style="-webkit-appearance:none;appearance:none;background:rgba(221,194,151,.12);border:1px solid rgba(221,194,151,.35);color:#ddc297;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8599;&#xFE0E; Поделиться Smart Link</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <button id="sgLyricsBtn" type="button" style="-webkit-appearance:none;appearance:none;background:transparent;border:1px solid rgba(221,194,151,.3);color:#ddc297;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8801;&#xFE0E; Текст</button>
+      <button id="sgShareBtn" type="button" style="-webkit-appearance:none;appearance:none;background:rgba(221,194,151,.12);border:1px solid rgba(221,194,151,.35);color:#ddc297;border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;">&#8599;&#xFE0E; Поделиться Smart Link</button>
+    </div>
   </div>
+  <div id="sgLyricsBox" style="display:none;margin-top:6px;padding:12px 14px;border-radius:10px;background:rgba(8,8,10,.75);border:1px solid rgba(221,194,151,.18);max-height:210px;overflow-y:auto;font-size:13px;line-height:1.6;color:rgba(245,240,232,.88);white-space:pre-line;"></div>
   <audio id="sgAudio" preload="metadata" src="audio/vlyubilsya-ya.mp3"></audio>
 </div>
 <div class="mobile-cover-player" id="mobPlayerBox">
@@ -356,7 +360,18 @@ img[src*="hero-portrait"] {
       }, 50);
     });
   })();
-  // === SALGIR WebAudio Studio Visualizer ===
+  // === SALGIR Lyrics Toggle ===
+(function initLyricsToggle(){
+  const lBtn = document.getElementById('sgLyricsBtn');
+  const lBox = document.getElementById('sgLyricsBox');
+  if(!lBtn || !lBox) return;
+  lBtn.addEventListener('click', () => {
+    const open = lBox.style.display === 'block';
+    lBox.style.display = open ? 'none' : 'block';
+    lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
+  });
+})();
+// === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
   const btn = document.getElementById('sgPlayBtn');
@@ -483,6 +498,17 @@ img[src*="hero-portrait"] {
     }
   });
 })();
+// === SALGIR Lyrics Toggle ===
+(function initLyricsToggle(){
+  const lBtn = document.getElementById('sgLyricsBtn');
+  const lBox = document.getElementById('sgLyricsBox');
+  if(!lBtn || !lBox) return;
+  lBtn.addEventListener('click', () => {
+    const open = lBox.style.display === 'block';
+    lBox.style.display = open ? 'none' : 'block';
+    lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
+  });
+})();
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
@@ -607,6 +633,7 @@ let films = [
       if (cov && track.cover) cov.src = track.cover;
       const volBadge = $('#sgVolBadge');
       if (volBadge) volBadge.textContent = (track.vol || 'SINGLE').toUpperCase();
+      const lBox = #sgLyricsBox; if (lBox) lBox.textContent = track.lyrics || 'Текст песни скоро будет добавлен.';
 
       const sgAudio = $('#sgAudio');
       const sgLabel = $('#sgTrackLabel');
@@ -696,6 +723,17 @@ const canvas=$('#dust'),gc=canvas.getContext('2d'),hero=$('.hero');let mx=.65,my
 hero.onpointermove=e=>{let r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height};
 function dust(time=0){cancelAnimationFrame(anim);let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gc.clearRect(0,0,w,h);for(let i=1;i<=58;i++){let x=(i*.618034%1*w+Math.sin(time*.00015+i)*7+mx*(i%9))%w,y=(i*.754878%1*h+my*(i%8)+Math.cos(time*.00012+i)*9)%h;gc.fillStyle=`rgba(221,194,151,${.12+(i%4)*.06})`;gc.fillRect(x,y,i%7===0?2:1,1)}if(motion&&visible&&!document.hidden)anim=requestAnimationFrame(dust)}
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero);document.addEventListener('visibilitychange',()=>dust());window.addEventListener('resize',()=>{dust();if(a.paused)meter()});dust();
+// === SALGIR Lyrics Toggle ===
+(function initLyricsToggle(){
+  const lBtn = document.getElementById('sgLyricsBtn');
+  const lBox = document.getElementById('sgLyricsBox');
+  if(!lBtn || !lBox) return;
+  lBtn.addEventListener('click', () => {
+    const open = lBox.style.display === 'block';
+    lBox.style.display = open ? 'none' : 'block';
+    lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
+  });
+})();
 // === SALGIR WebAudio Studio Visualizer ===
 (function initStudioPlayer(){
   const audio = document.getElementById('sgAudio');
