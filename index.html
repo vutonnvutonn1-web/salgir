@@ -72,6 +72,11 @@ body{background:#070709 !important;color:#e6e8ed !important;}
 .action.primary:hover,button[type="submit"]:hover{background:linear-gradient(145deg,#3b3f4d 0%,#242730 100%) !important;border-color:rgba(235,238,245,.55) !important;}
 #music .glass{background:transparent!important;border:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;}
 .platform{background:linear-gradient(135deg,#202229 0%,#14151a 55%,#1a1c22 100%)!important;border:1px solid rgba(190,196,208,0.16)!important;border-top-color:rgba(225,230,240,0.32)!important;box-shadow:none!important;transition:transform .07s cubic-bezier(.2,0,0,1),border-color .07s cubic-bezier(.2,0,0,1)!important;}.platform:hover{border-color:#c8ced8!important;background:linear-gradient(135deg,#202229 0%,#14151a 55%,#1a1c22 100%)!important;box-shadow:none!important;transform:translateY(-3px)!important;}
+
+.action.primary,button[type="submit"],.platform,.lab-card,.card,.deck,.box,.device,.btn,.cta,a.btn,button.btn,.play-core,.play{background-color:#0a0a0d!important;color:#eef0f4!important;border:1px solid rgba(255,255,255,0.14)!important;border-top-color:rgba(255,255,255,0.22)!important;box-shadow:none!important;}
+.action.primary,.button[type="submit"],.btn,.cta,.play-core,.play{background-image:none!important;}
+.action.primary:hover,button[type="submit"]:hover,.platform:hover,.lab-card:hover,.btn:hover,.cta:hover,.play-core:hover,.play:hover{background-color:#111116!important;border-color:#c8ced8!important;}
+.platform:hover,.lab-card:hover{transform:translateY(-3px)!important;}
 </style>
 
 
@@ -602,7 +607,7 @@ img[src*="hero-portrait"] {
 
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:0;">
 
-      <a style="padding:9px 14px;border-radius:8px;background:linear-gradient(145deg,#30333e 0%,#1d1f26 100%);color:#eef0f4;border:1px solid rgba(215,220,230,.32);box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;" href="https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop&utm_medium=copy_link" target="_blank" rel="noopener">Яндекс Музыка &#8599;&#xFE0E;</a>
+      <a style="padding:9px 14px;border-radius:8px;background:#0a0a0d;color:#eef0f4;border:1px solid rgba(255,255,255,0.14);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;" href="https://music.yandex.ru/album/39240357/track/145270479?utm_source=desktop&utm_medium=copy_link" target="_blank" rel="noopener">Яндекс Музыка &#8599;&#xFE0E;</a>
 
       <a style="padding:9px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#f4f4f6;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;" href="https://vk.ru/audio-2001698928_144698928" target="_blank" rel="noopener">VK Музыка &#8599;&#xFE0E;</a>
 
@@ -849,7 +854,7 @@ img[src*="hero-portrait"] {
 document.addEventListener('pointermove', e => {
   document.querySelectorAll('.lab-card, .card, .contact').forEach(el => {
     const r = el.getBoundingClientRect();
-    el.style.backgroundImage = `radial-gradient(340px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(184,190,201,0.13), transparent 68%), linear-gradient(165deg, rgba(18,19,22,0.86), rgba(7,7,9,0.95))`;
+    el.style.backgroundImage = `radial-gradient(340px circle at ${e.clientX - r.left}px ${e.clientY - r.top}px, rgba(184,190,201,0.13), transparent 68%), linear-gradient(165deg, rgba(12,12,15,0.94), rgba(7,7,9,0.98))`;
   });
 });
 </script>
