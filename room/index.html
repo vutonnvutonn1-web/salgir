@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SALGIR · VINYL ROOM</title><style>
+:root{--bg:#080706;--card:#12100d;--gold:#ddc297;--gold2:#fff1d6;--muted:rgba(245,240,232,.58);--line:rgba(221,194,151,.22)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:radial-gradient(circle at 50% 25%,#1e1811 0%,#080706 72%);color:#f5f0e8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 16px 40px}
+.top{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.back{font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.deck{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:26px 22px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.85)}
+.stage{position:relative;width:250px;height:250px;margin:10px auto 22px}
+.vinyl{width:100%;height:100%;border-radius:50%;background:repeating-radial-gradient(circle at center,#0c0b0a 0px,#0c0b0a 3px,#191612 4px,#0c0b0a 5px);border:2px solid rgba(221,194,151,.35);box-shadow:0 16px 40px rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;animation:spin 7s linear infinite;animation-play-state:paused}
+.vinyl.playing{animation-play-state:running}
+.vinyl img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.spindle{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold2);top:50%;left:50%;transform:translate(-50%,-50%)}
+.arm{position:absolute;top:-6px;right:-8px;width:14px;height:145px;transform-origin:top center;transform:rotate(-28deg);transition:transform .6s ease;pointer-events:none}
+.arm.on{transform:rotate(14deg)}
+.arm::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#1e1a14;border:2px solid var(--gold)}
+.arm::after{content:'';position:absolute;top:22px;left:50%;transform:translateX(-50%);width:3px;height:118px;background:linear-gradient(180deg,var(--gold),var(--gold2));border-radius:2px}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.btns{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px}
+.play{width:62px;height:62px;border-radius:50%;background:var(--gold);border:none;color:#080706;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.crackle{padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(221,194,151,.08);color:var(--gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.crackle.active{background:var(--gold);color:#080706;font-weight:600}
+</style></head><body>
+<div class="top"><span class="tag">SALGIR · VINYL ROOM</span><a class="back" href="../">← На сайт</a></div>
+<div class="deck"><div class="tag">ANALOG LISTENING SESSION</div><h1 style="font-size:21px;font-weight:500;margin:6px 0 4px;">Влюбился я</h1>
+<p style="font-size:12px;color:var(--muted);">Ночная виниловая комната · 33⅓ RPM</p>
+<div class="stage"><div class="vinyl" id="disc"><img src="../cover.jpg?v=9" alt="Cover"></div><div class="spindle"></div><div class="arm" id="arm"></div></div>
+<div class="btns"><button class="play" id="pBtn" type="button">&#9654;&#xFE0E;</button><button class="crackle" id="cBtn" type="button">Шум винила: ВЫКЛ</button></div></div>
+<div style="font-size:11px;color:var(--muted);">SALGIR ANALOG ENGINE · 2026</div>
+<audio id="aud" loop playsinline src="../audio/vlyubilsya-ya.mp3"></audio>
+<script>
+const aud=document.getElementById('aud'),pBtn=document.getElementById('pBtn'),cBtn=document.getElementById('cBtn'),disc=document.getElementById('disc'),arm=document.getElementById('arm');let actx=null,nNode=null,cOn=false;function toggleCrackle(){if(!actx){const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const buf=actx.createBuffer(1,actx.sampleRate*3,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()<0.0025?(Math.random()*2-1)*0.45:(Math.random()*2-1)*0.008;nNode=actx.createBufferSource();nNode.buffer=buf;nNode.loop=true;const g=actx.createGain();g.gain.value=0.35;nNode.connect(g);g.connect(actx.destination);nNode.start();}if(actx.state==='suspended')actx.resume();cOn=!cOn;cBtn.classList.toggle('active',cOn);cBtn.textContent='Шум винила: '+(cOn?'ВКЛ':'ВЫКЛ');if(nNode)nNode.playbackRate.value=cOn?1:0.0001;}cBtn.onclick=toggleCrackle;pBtn.onclick=()=>{if(aud.paused){pBtn.innerHTML='&#10074;&#10074;&#xFE0E;';disc.classList.add('playing');arm.classList.add('on');aud.play().catch(()=>{});}else{aud.pause();pBtn.innerHTML='&#9654;&#xFE0E;';disc.classList.remove('playing');arm.classList.remove('on');}};
+</script></body></html>
