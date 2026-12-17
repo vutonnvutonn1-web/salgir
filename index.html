@@ -598,6 +598,25 @@ let films = [
       if (h3) h3.textContent = `SALGIR — «${track.title}»`;
       const cov = $('#music img');
       if (cov && track.cover) cov.src = track.cover;
+
+      // Обновляем студийный аудио-плеер и подпись трека
+      const sgAudio = $('#sgAudio');
+      const sgLabel = $('#sgTrackLabel');
+      if (sgLabel) sgLabel.textContent = `STUDIO PREVIEW · ${track.title.toUpperCase()}`;
+      if (sgAudio && track.audio && !sgAudio.src.endsWith(track.audio)) {
+        sgAudio.src = track.audio;
+        sgAudio.load();
+      }
+
+      // Авто-переключение ссылок площадок (Яндекс, VK, Spotify, Apple) под выбранный трек
+      const links = track.links || {};
+      document.querySelectorAll('a[href]').forEach(aEl => {
+        const href = (aEl.getAttribute('href') || '').toLowerCase();
+        if (links.yandex && href.includes('music.yandex.')) aEl.href = links.yandex;
+        else if (links.vk && (href.includes('https://vk.com') || href.includes('vk.ru/'))) aEl.href = links.vk;
+        else if (links.spotify && href.includes('https://spotify.com')) aEl.href = links.spotify;
+        else if (links.apple && href.includes('https://apple.com')) aEl.href = links.apple;
+      });
     }
   } catch (e) { console.warn('releases.json:', e); }
 })();
