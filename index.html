@@ -371,6 +371,40 @@ img[src*="hero-portrait"] {
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
   });
 })();
+// === SALGIR Audio State & LockScreen Sync ===
+(function bindAudioStateSync(){
+  const sgAudio = document.getElementById('sgAudio');
+  const playBtn = document.getElementById('sgPlayBtn');
+  if (!sgAudio || !playBtn) return;
+
+  sgAudio.addEventListener('play', () => {
+    playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+    // Ставим на паузу любые другие аудио/видео на странице
+    document.querySelectorAll('audio, video').forEach(m => { if (m !== sgAudio && !m.paused) m.pause(); });
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
+      if (typeof updateLockScreenMedia === 'function') {
+        const titleEl = document.querySelector('#music h3');
+        const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
+        updateLockScreenMedia({ title: cleanTitle || 'Влюбился я', cover: 'cover.jpg?v=9', vol: '01 SINGLE · VOL. 001' });
+      }
+    }
+  });
+
+  sgAudio.addEventListener('pause', () => {
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+    }
+  });
+
+  sgAudio.addEventListener('ended', () => {
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    }
+  });
+})();
 // === SALGIR LockScreen MediaSession API ===
 function updateLockScreenMedia(track) {
   if (!('mediaSession' in navigator) || !track) return;
@@ -600,6 +634,40 @@ document.addEventListener('click', async function(e) {
     const open = lBox.style.display === 'block';
     lBox.style.display = open ? 'none' : 'block';
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
+  });
+})();
+// === SALGIR Audio State & LockScreen Sync ===
+(function bindAudioStateSync(){
+  const sgAudio = document.getElementById('sgAudio');
+  const playBtn = document.getElementById('sgPlayBtn');
+  if (!sgAudio || !playBtn) return;
+
+  sgAudio.addEventListener('play', () => {
+    playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+    // Ставим на паузу любые другие аудио/видео на странице
+    document.querySelectorAll('audio, video').forEach(m => { if (m !== sgAudio && !m.paused) m.pause(); });
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
+      if (typeof updateLockScreenMedia === 'function') {
+        const titleEl = document.querySelector('#music h3');
+        const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
+        updateLockScreenMedia({ title: cleanTitle || 'Влюбился я', cover: 'cover.jpg?v=9', vol: '01 SINGLE · VOL. 001' });
+      }
+    }
+  });
+
+  sgAudio.addEventListener('pause', () => {
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+    }
+  });
+
+  sgAudio.addEventListener('ended', () => {
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    }
   });
 })();
 // === SALGIR LockScreen MediaSession API ===
@@ -929,6 +997,40 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     const open = lBox.style.display === 'block';
     lBox.style.display = open ? 'none' : 'block';
     lBtn.style.background = open ? 'transparent' : 'rgba(221,194,151,0.2)';
+  });
+})();
+// === SALGIR Audio State & LockScreen Sync ===
+(function bindAudioStateSync(){
+  const sgAudio = document.getElementById('sgAudio');
+  const playBtn = document.getElementById('sgPlayBtn');
+  if (!sgAudio || !playBtn) return;
+
+  sgAudio.addEventListener('play', () => {
+    playBtn.innerHTML = '&#10074;&#10074;&#xFE0E;';
+    // Ставим на паузу любые другие аудио/видео на странице
+    document.querySelectorAll('audio, video').forEach(m => { if (m !== sgAudio && !m.paused) m.pause(); });
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'playing'; } catch (_) {}
+      if (typeof updateLockScreenMedia === 'function') {
+        const titleEl = document.querySelector('#music h3');
+        const cleanTitle = titleEl ? titleEl.textContent.replace(/^SALGIR\s*[—-]\s*[«"]?|[»"]?$/g, '').trim() : 'Влюбился я';
+        updateLockScreenMedia({ title: cleanTitle || 'Влюбился я', cover: 'cover.jpg?v=9', vol: '01 SINGLE · VOL. 001' });
+      }
+    }
+  });
+
+  sgAudio.addEventListener('pause', () => {
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+    }
+  });
+
+  sgAudio.addEventListener('ended', () => {
+    playBtn.innerHTML = '&#9654;&#xFE0E;';
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    }
   });
 })();
 // === SALGIR LockScreen MediaSession API ===
