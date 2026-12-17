@@ -523,11 +523,9 @@ img[src*="hero-portrait"] {
       for(let i = 0; i < bars; i++){
         let v = 0.14 + 0.08 * Math.sin(i * 0.45);
         if(!audio.paused){
-          if(hasSignal){
+          if(arr){
             const bin = Math.min(arr.length - 1, Math.floor((i / bars) * (arr.length * 0.72)));
-            v = Math.max(0.12, Math.pow(arr[bin] / 255, 0.75));
-          } else {
-            v = 0.22 + 0.72 * Math.abs(Math.sin(now + i * 0.36) * Math.cos(now * 0.62 - i * 0.21));
+            v = Math.max(0.10, Math.pow(arr[bin] / 255, 0.78));
           }
         }
         const bh = Math.max(3, v * (h - 4));
