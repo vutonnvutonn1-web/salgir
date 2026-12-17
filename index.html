@@ -271,6 +271,15 @@ input[type="range"]::-webkit-slider-runnable-track {
 </script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0c0b">
+<style id="sgPortraitSeamless">
+.portrait, .hero-card, .plate, figure:has(img[src*="hero-portrait"]) {
+  background: #0e1015 !important;
+}
+img[src*="hero-portrait"] {
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 44%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 44%, #000 62%, transparent 98%);
+}
+</style>
 </head>
 <body>
 <a class="skip action primary" href="#music">К плееру</a>
