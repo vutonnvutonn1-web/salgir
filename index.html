@@ -37,6 +37,17 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
 #booking .contact{padding-left:1px!important;padding-right:1px!important;} #booking .links{margin-top:24px!important;}
+
+#lab{margin-top:28px;margin-bottom:10px}
+.lab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+@media(max-width:900px){.lab-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.lab-grid{grid-template-columns:1fr}}
+.lab-card{display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:18px;background:rgba(18,16,13,.85);border:1px solid rgba(221,194,151,.22);text-decoration:none;color:#f5f0e8;transition:transform .2s,border-color .2s,background .2s}
+.lab-card:hover{transform:translateY(-3px);border-color:#ddc297;background:rgba(221,194,151,.08)}
+.lab-tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#ddc297;margin-bottom:6px}
+.lab-title{font-size:16px;font-weight:600;margin-bottom:6px;color:#fff1d6}
+.lab-desc{font-size:12px;line-height:1.45;color:rgba(245,240,232,.62);margin-bottom:14px}
+.lab-go{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ddc297}
 </style>
 
 
@@ -668,6 +679,46 @@ img[src*="hero-portrait"] {
 </div>
 
 </section>
+
+<section class="block" id="lab">
+  <div class="sec-head">
+    <span class="kicker">02 / INTERACTIVE LAB · DIGITAL EXPERIENCE</span>
+    <h2 class="sec-title">Интерактивная студия</h2>
+  </div>
+  <div class="lab-grid">
+    <a class="lab-card" href="./stem/">
+      <div>
+        <div class="lab-tag">01 · WEB AUDIO DSP</div>
+        <div class="lab-title">Stem Player</div>
+        <div class="lab-desc">4-канальный микшер дорожек и режим Slowed + Reverb в реальном времени</div>
+      </div>
+      <div class="lab-go">Открыть пульт &#8599;&#xFE0E;</div>
+    </a>
+    <a class="lab-card" href="./world/">
+      <div>
+        <div class="lab-tag">02 · 3D LISTENER GLOBE</div>
+        <div class="lab-title">Глобус слушателей</div>
+        <div class="lab-desc">Вращай планету, зажигай маяк своего города и передай сигнал в студию</div>
+      </div>
+      <div class="lab-go">Открыть карту &#8599;&#xFE0E;</div>
+    </a>
+    <a class="lab-card" href="./vault/">
+      <div>
+        <div class="lab-tag">03 · LOCKED ARCHIVE</div>
+        <div class="lab-title">Сейф неизданного</div>
+        <div class="lab-desc">Закрытая студийная демка и пре-релиз по секретному коду доступа</div>
+      </div>
+      <div class="lab-go">Ввести код &#8599;&#xFE0E;</div>
+    </a>
+    <a class="lab-card" href="./room/">
+      <div>
+        <div class="lab-tag">04 · ANALOG SESSION</div>
+        <div class="lab-title">Виниловая комната</div>
+        <div class="lab-desc">Ночное прослушивание на виниле 33⅓ RPM с тёплым треском пластинки</div>
+      </div>
+      <div class="lab-go">Запустить винил &#8599;&#xFE0E;</div>
+    </a>
+  </div>
 
 
 
