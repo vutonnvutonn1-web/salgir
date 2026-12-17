@@ -1,0 +1,19 @@
+{
+  "name": "SALGIR — Independent Recording Artist",
+  "short_name": "SALGIR",
+  "description": "Официальный сайт, релизы и студийный архив артиста SALGIR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0c0b",
+  "theme_color": "#ddc297",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "cover.jpg?v=9",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
