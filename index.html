@@ -869,64 +869,49 @@ document.addEventListener('click', async function(e) {
   });
 })();
 // === SALGIR WebAudio Studio Visualizer ===
-(function initStudioPlayer(){
-  const audio = document.getElementById('sgAudio');
-  const btn = document.getElementById('sgPlayBtn');
-  const cvs = document.getElementById('sgSpectrum');
-  const timeLbl = document.getElementById('sgTimeLabel');
+(function(){
+  const audio = document.getElementById('sgAudio'), btn = document.getElementById('sgPlayBtn'), cvs = document.getElementById('sgSpectrum'), timeLbl = document.getElementById('sgTimeLabel');
   if(!audio || !btn || !cvs) return;
-  window.a = audio;
-  const ctx2d = cvs.getContext('2d');
-  let actx, analyser, dataArr, rafId = 0;
-
-  function fmt(s){ if(!isFinite(s)) return '00:00'; const m=Math.floor(s/60), sc=Math.floor(s%60); return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'); }
-  function setupAudio(){
-    if(actx) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return;
-    actx = new AC();
-    const src = actx.createMediaElementSource(audio);
-    analyser = actx.createAnalyser();
-    analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.78;
-    dataArr = new Uint8Array(analyser.frequencyBinCount);
-    src.connect(analyser);
-    analyser.connect(actx.destination);
+  const isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent), c2 = cvs.getContext('2d');
+  let actx, an, arr, raf = 0;
+  const fmt = s => !isFinite(s) ? '00:00' : String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+  function setup(){
+    if(actx || isMob) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    actx = new AC(); const src = actx.createMediaElementSource(audio);
+    an = actx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.78;
+    arr = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(actx.destination);
   }
   function draw(){
-    const w = cvs.width = cvs.clientWidth || 280;
-    const h = cvs.height = 36;
-    ctx2d.clearRect(0,0,w,h);
-    const bars = 48;
-    const step = w / bars;
-    const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
-    if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
-    for(let i=0; i<bars; i++){
-      const bin = Math.min(72, Math.floor(Math.pow(i / bars, 1.35) * 68) + 1); const raw = (analyser && !audio.paused) ? (dataArr[bin] / 255) : 0; const val = (analyser && !audio.paused) ? Math.pow(raw, 0.75) : (0.14 + 0.09 * Math.sin(i * 0.45));
-      const bh = Math.max(3, val * (h - 4));
-      const x = i * step + 1;
-      const played = (i / bars) <= prog;
-      ctx2d.fillStyle = played ? 'rgba(221,194,151,0.95)' : 'rgba(221,194,151,0.28)';
-      ctx2d.fillRect(x, h - bh, Math.max(2, step - 2), bh);
+    const w = cvs.width = cvs.clientWidth || 280, h = cvs.height = 36; c2.clearRect(0,0,w,h);
+    const bars = 48, step = w/bars, prog = audio.duration ? audio.currentTime/audio.duration : 0, now = performance.now()*0.008;
+    if(an && !audio.paused) an.getByteFrequencyData(arr);
+    for(let i=0;i<bars;i++){
+      let v = audio.paused ? 0.14+0.09*Math.sin(i*0.45) : (an && arr ? Math.pow(arr[Math.min(72,Math.floor(Math.pow(i/bars,1.35)*68)+1)]/255,0.75) : 0.22+0.72*Math.abs(Math.sin(now+i*0.36)*Math.cos(now*0.62-i*0.21)));
+      const bh = Math.max(3, v*(h-4));
+      c2.fillStyle = (i/bars)<=prog ? 'rgba(221,194,151,0.95)' : 'rgba(221,194,151,0.28)';
+      c2.fillRect(i*step+1, h-bh, Math.max(2,step-2), bh);
     }
-    timeLbl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration || 45);
-    if(!audio.paused) rafId = requestAnimationFrame(draw);
+    if(timeLbl) timeLbl.textContent = fmt(audio.currentTime)+' / '+fmt(audio.duration||45);
+    if(!audio.paused) raf = requestAnimationFrame(draw);
   }
-  btn.addEventListener('click', async () => {
-    setupAudio();
-    if(actx && actx.state === 'suspended') await actx.resume();
-    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;&#xFE0E;'; draw(); }
-    else { audio.pause(); btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); }
-  });
-  cvs.addEventListener('click', (e) => {
-    if(!audio.duration) return;
-    const r = cvs.getBoundingClientRect();
-    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
-    draw();
-  });
-  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;&#xFE0E;'; cancelAnimationFrame(rafId); draw(); });
-  audio.addEventListener('loadedmetadata', draw);
-  window.addEventListener('resize', draw);
-  draw();
+  function setIc(pl){
+    const ic = pl ? '&#10074;&#10074;&#xFE0E;' : '&#9654;&#xFE0E;'; btn.innerHTML = ic;
+    const tb = document.querySelector('#music .cover-play, #music figure button, #music [data-cover-play]'); if(tb) tb.innerHTML = ic;
+  }
+  async function tog(e){
+    if(e){ e.preventDefault(); e.stopImmediatePropagation(); }
+    setup(); if(actx && actx.state==='suspended') await actx.resume();
+    audio.paused ? await audio.play() : audio.pause();
+  }
+  btn.addEventListener('click', tog);
+  const cb = document.querySelector('#music img')?.closest('div, figure, button');
+  if(cb){ const tt = cb.matches('button') ? cb : cb.querySelector('button'); if(tt && tt!==btn){ const ft = tt.cloneNode(true); tt.parentNode.replaceChild(ft, tt); ft.addEventListener('click', tog); } }
+  audio.addEventListener('play', ()=>{ setIc(true); cancelAnimationFrame(raf); draw(); if('mediaSession' in navigator){ try{ const ac = new URL((document.querySelector('#music img')||{}).src||'cover.jpg?v=9',location.href).href; navigator.mediaSession.metadata=new MediaMetadata({title:'Влюбился я',artist:'SALGIR',album:'SALGIR Studio',artwork:[{src:ac,sizes:'512x512',type:'image/jpeg'}]}); navigator.mediaSession.playbackState='playing'; navigator.mediaSession.setActionHandler('play',()=>audio.play()); navigator.mediaSession.setActionHandler('pause',()=>audio.pause()); }catch(_){} } });
+  audio.addEventListener('pause', ()=>{ setIc(false); cancelAnimationFrame(raf); draw(); if('mediaSession' in navigator) try{navigator.mediaSession.playbackState='paused';}catch(_){} });
+  audio.addEventListener('ended', ()=>{ setIc(false); cancelAnimationFrame(raf); draw(); });
+  cvs.addEventListener('click', e=>{ if(!audio.duration) return; const r=cvs.getBoundingClientRect(); audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration; draw(); });
+  audio.addEventListener('loadedmetadata', draw); window.addEventListener('resize', draw); draw();
 })();
 </script>
 </section>
@@ -1409,6 +1394,24 @@ document.addEventListener('click', async function(e) {
 
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+<script>
+(function(){
+  const LYR = "SALGIR — «Влюбился я»\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?\n\n[1 куплет]\nМожно время потратить на нервы,\nА можно временно стать суеверным,\nНо однажды в одну все сойдутся планеты,\nИ вы всё же найдёте того человека.\nОна вся такая — меня наполняет,\nДушою дурманя, открывшей все тайны.\nЯ буду до боли любовь её помнить,\nИ взгляд исподлобья — его, и не только.\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?\n\n[2 куплет]\nПросто будьте собой,\nНе стесняйтесь, не бойтесь и верьте,\nИ однажды судьба вам подарит того,\nЧью любовь ведь ничем не измерить.\nГде-то там далеко разгорится луна,\nЗвёзды канут на дно ретроградного дня,\nИ однажды пошлёт ангел с неба того,\nКто подарит всего вам себя самого.\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?";
+  const lb = document.getElementById('sgLyricsBtn'), bx = document.getElementById('sgLyricsBox');
+  if(lb && bx) lb.onclick = e => { e.preventDefault(); if(!bx.textContent.trim()||bx.textContent.includes('скоро')) bx.textContent = LYR; const o = bx.style.display==='block'; bx.style.display = o?'none':'block'; lb.style.background = o?'transparent':'rgba(221,194,151,0.25)'; };
+  const sb = document.getElementById('sgShareBtn');
+  if(sb) sb.onclick = async e => { e.preventDefault(); const u = location.href; if(navigator.share){ try{ await navigator.share({title:'SALGIR — «Влюбился я»', text:'Слушать на всех площадках:', url:u}); return; }catch(er){ if(er&&er.name==='AbortError') return; } } try{ await navigator.clipboard.writeText(u); const o=sb.innerHTML; sb.textContent='✓ ССЫЛКА СКОПИРОВАНА'; setTimeout(()=>sb.innerHTML=o,2200); }catch(_){ prompt('Smart Link:',u); } };
+})();
+</script>
 </body></script>
+<script>
+(function(){
+  const LYR = "SALGIR — «Влюбился я»\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?\n\n[1 куплет]\nМожно время потратить на нервы,\nА можно временно стать суеверным,\nНо однажды в одну все сойдутся планеты,\nИ вы всё же найдёте того человека.\nОна вся такая — меня наполняет,\nДушою дурманя, открывшей все тайны.\nЯ буду до боли любовь её помнить,\nИ взгляд исподлобья — его, и не только.\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?\n\n[2 куплет]\nПросто будьте собой,\nНе стесняйтесь, не бойтесь и верьте,\nИ однажды судьба вам подарит того,\nЧью любовь ведь ничем не измерить.\nГде-то там далеко разгорится луна,\nЗвёзды канут на дно ретроградного дня,\nИ однажды пошлёт ангел с неба того,\nКто подарит всего вам себя самого.\n\n[Припев]\nЯ ничего не помню — влюбился я по полной,\nИ время нас утопит в любви, любви любовной.\nОткуда взялся скромный прекрасной дамы облик,\nЧто потерял дар воли, закованный в оковы?";
+  const lb = document.getElementById('sgLyricsBtn'), bx = document.getElementById('sgLyricsBox');
+  if(lb && bx) lb.onclick = e => { e.preventDefault(); if(!bx.textContent.trim()||bx.textContent.includes('скоро')) bx.textContent = LYR; const o = bx.style.display==='block'; bx.style.display = o?'none':'block'; lb.style.background = o?'transparent':'rgba(221,194,151,0.25)'; };
+  const sb = document.getElementById('sgShareBtn');
+  if(sb) sb.onclick = async e => { e.preventDefault(); const u = location.href; if(navigator.share){ try{ await navigator.share({title:'SALGIR — «Влюбился я»', text:'Слушать на всех площадках:', url:u}); return; }catch(er){ if(er&&er.name==='AbortError') return; } } try{ await navigator.clipboard.writeText(u); const o=sb.innerHTML; sb.textContent='✓ ССЫЛКА СКОПИРОВАНА'; setTimeout(()=>sb.innerHTML=o,2200); }catch(_){ prompt('Smart Link:',u); } };
+})();
+</script>
 </body>
 </html>
