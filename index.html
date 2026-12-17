@@ -862,9 +862,8 @@ let films = [
       tracks.forEach((t, idx) => {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.dataset.slug = t.slug;
-        chip.textContent = `${pad(idx + 1)} · ${t.title}`;
-        chip.style.cssText = '-webkit-appearance:none;appearance:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(221,194,151,.25);background:rgba(15,14,13,.7);color:#ddc297;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;';
+        chip.dataset.slug = t.slug; const thumbSrc = t.cover || "cover.jpg?v=9"; chip.innerHTML = `<img src="${thumbSrc}" alt="" style="width:22px;height:22px;border-radius:5px;object-fit:cover;border:1px solid rgba(221,194,151,.35);vertical-align:middle;"><span>${pad(idx + 1)} · ${t.title}</span>`;
+        chip.style.cssText = '-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;border:1px solid rgba(221,194,151,.25);background:rgba(15,14,13,.7);color:#ddc297;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;';
         chip.addEventListener('click', () => selectTrack(t, true));
         tabsBox.append(chip);
       });
