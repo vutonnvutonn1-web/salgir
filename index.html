@@ -503,6 +503,45 @@ img[src*="hero-portrait"] {
     });
   }
 })();
+const DEFAULT_LYRICS_VLYUBILSYA = `SALGIR — «Влюбился я»
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?
+
+[1 куплет]
+Можно время потратить на нервы,
+А можно временно стать суеверным,
+Но однажды в одну все сойдутся планеты,
+И вы всё же найдёте того человека.
+Она вся такая — меня наполняет,
+Душою дурманя, открывшей все тайны.
+Я буду до боли любовь её помнить,
+И взгляд исподлобья — его, и не только.
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?
+
+[2 куплет]
+Просто будьте собой,
+Не стесняйтесь, не бойтесь и верьте,
+И однажды судьба вам подарит того,
+Чью любовь ведь ничем не измерить.
+Где-то там далеко разгорится луна,
+Звёзды канут на дно ретроградного дня,
+И однажды пошлёт ангел с неба того,
+Кто подарит всего вам себя самого.
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?`;
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -510,9 +549,7 @@ document.addEventListener('click', async function(e) {
     e.preventDefault();
     const lBox = document.getElementById('sgLyricsBox');
     if (lBox) {
-      if (!lBox.textContent.trim()) {
-        lBox.textContent = "SALGIR — «Влюбился я»\n\nТекст песни скоро будет добавлен.";
-      }
+      if (!lBox.textContent.trim() || lBox.textContent.includes("скоро будет добавлен")) { lBox.textContent = DEFAULT_LYRICS_VLYUBILSYA; }
       const isOpen = lBox.style.display === 'block';
       lBox.style.display = isOpen ? 'none' : 'block';
       lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
@@ -842,6 +879,45 @@ document.addEventListener('click', async function(e) {
     });
   }
 })();
+const DEFAULT_LYRICS_VLYUBILSYA = `SALGIR — «Влюбился я»
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?
+
+[1 куплет]
+Можно время потратить на нервы,
+А можно временно стать суеверным,
+Но однажды в одну все сойдутся планеты,
+И вы всё же найдёте того человека.
+Она вся такая — меня наполняет,
+Душою дурманя, открывшей все тайны.
+Я буду до боли любовь её помнить,
+И взгляд исподлобья — его, и не только.
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?
+
+[2 куплет]
+Просто будьте собой,
+Не стесняйтесь, не бойтесь и верьте,
+И однажды судьба вам подарит того,
+Чью любовь ведь ничем не измерить.
+Где-то там далеко разгорится луна,
+Звёзды канут на дно ретроградного дня,
+И однажды пошлёт ангел с неба того,
+Кто подарит всего вам себя самого.
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?`;
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -849,9 +925,7 @@ document.addEventListener('click', async function(e) {
     e.preventDefault();
     const lBox = document.getElementById('sgLyricsBox');
     if (lBox) {
-      if (!lBox.textContent.trim()) {
-        lBox.textContent = "SALGIR — «Влюбился я»\n\nТекст песни скоро будет добавлен.";
-      }
+      if (!lBox.textContent.trim() || lBox.textContent.includes("скоро будет добавлен")) { lBox.textContent = DEFAULT_LYRICS_VLYUBILSYA; }
       const isOpen = lBox.style.display === 'block';
       lBox.style.display = isOpen ? 'none' : 'block';
       lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
@@ -1038,7 +1112,7 @@ let films = [
       const volBadge = $('#sgVolBadge');
       if (volBadge) volBadge.textContent = (track.vol || 'SINGLE').toUpperCase();
       const lBox = $('#sgLyricsBox');
-      if (lBox) lBox.textContent = track.lyrics || 'Текст песни скоро будет добавлен.';
+      if (lBox) lBox.textContent = track.lyrics || DEFAULT_LYRICS_VLYUBILSYA;
 
       const sgAudio = $('#sgAudio');
       const sgLabel = $('#sgTrackLabel');
@@ -1279,6 +1353,45 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero)
     });
   }
 })();
+const DEFAULT_LYRICS_VLYUBILSYA = `SALGIR — «Влюбился я»
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?
+
+[1 куплет]
+Можно время потратить на нервы,
+А можно временно стать суеверным,
+Но однажды в одну все сойдутся планеты,
+И вы всё же найдёте того человека.
+Она вся такая — меня наполняет,
+Душою дурманя, открывшей все тайны.
+Я буду до боли любовь её помнить,
+И взгляд исподлобья — его, и не только.
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?
+
+[2 куплет]
+Просто будьте собой,
+Не стесняйтесь, не бойтесь и верьте,
+И однажды судьба вам подарит того,
+Чью любовь ведь ничем не измерить.
+Где-то там далеко разгорится луна,
+Звёзды канут на дно ретроградного дня,
+И однажды пошлёт ангел с неба того,
+Кто подарит всего вам себя самого.
+
+[Припев]
+Я ничего не помню — влюбился я по полной,
+И время нас утопит в любви, любви любовной.
+Откуда взялся скромный прекрасной дамы облик,
+Что потерял дар воли, закованный в оковы?`;
 // === SALGIR Guaranteed Click Delegation (Lyrics & Share) ===
 document.addEventListener('click', async function(e) {
   const lBtn = e.target.closest('#sgLyricsBtn');
@@ -1286,9 +1399,7 @@ document.addEventListener('click', async function(e) {
     e.preventDefault();
     const lBox = document.getElementById('sgLyricsBox');
     if (lBox) {
-      if (!lBox.textContent.trim()) {
-        lBox.textContent = "SALGIR — «Влюбился я»\n\nТекст песни скоро будет добавлен.";
-      }
+      if (!lBox.textContent.trim() || lBox.textContent.includes("скоро будет добавлен")) { lBox.textContent = DEFAULT_LYRICS_VLYUBILSYA; }
       const isOpen = lBox.style.display === 'block';
       lBox.style.display = isOpen ? 'none' : 'block';
       lBtn.style.background = isOpen ? 'transparent' : 'rgba(221,194,151,0.25)';
