@@ -254,6 +254,23 @@ input[type="range"]::-webkit-slider-runnable-track {
   }
 </style>
 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MusicGroup",
+  "name": "SALGIR",
+  "genre": ["Rap", "Hip-Hop", "Pop"],
+  "url": "https://github.io",
+  "image": "https://github.io",
+  "track": {
+    "@type": "MusicRecording",
+    "name": "Влюбился я",
+    "byArtist": { "@type": "MusicGroup", "name": "SALGIR" }
+  }
+}
+</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0c0b">
 </head>
 <body>
 <a class="skip action primary" href="#music">К плееру</a>
@@ -289,6 +306,20 @@ input[type="range"]::-webkit-slider-runnable-track {
   <div class="desktop-ym-player" style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);width:100%;">
   <iframe frameborder="0" allow="clipboard-write" style="border:none;width:100%;height:210px;display:block;" width="100%" height="210" src="https://music.yandex.ru/iframe/track/145270479/39240357"></iframe>
 </div>
+<!-- SALGIR Studio WebAudio Player -->
+<div id="sgStudioPlayer" style="margin:18px 0 8px;padding:14px 16px;border:1px solid rgba(221,194,151,.28);border-radius:14px;background:rgba(15,14,13,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button id="sgPlayBtn" type="button" aria-label="Слушать превью" style="width:42px;height:42px;border-radius:50%;border:1px solid #ddc297;background:rgba(221,194,151,.14);color:#ddc297;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;">&#9654;</button>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#ddc297;margin-bottom:4px;">
+        <span id="sgTrackLabel">STUDIO PREVIEW · ВЛЮБИЛСЯ Я</span>
+        <span id="sgTimeLabel" style="font-variant-numeric:tabular-nums;opacity:.85;">00:00 / 00:45</span>
+      </div>
+      <canvas id="sgSpectrum" height="36" style="width:100%;height:36px;display:block;cursor:pointer;border-radius:6px;"></canvas>
+    </div>
+  </div>
+  <audio id="sgAudio" preload="metadata" crossorigin="anonymous" src="audio/vlyubilsya-ya.mp3"></audio>
+</div>
 <div class="mobile-cover-player" id="mobPlayerBox">
   <img src="cover.jpg?v=9" alt="SALGIR — Влюбился я" />
   <div class="mc-overlay"></div>
@@ -321,7 +352,67 @@ input[type="range"]::-webkit-slider-runnable-track {
       }, 50);
     });
   })();
-  </script>
+  // === SALGIR WebAudio Studio Visualizer ===
+(function initStudioPlayer(){
+  const audio = document.getElementById('sgAudio');
+  const btn = document.getElementById('sgPlayBtn');
+  const cvs = document.getElementById('sgSpectrum');
+  const timeLbl = document.getElementById('sgTimeLabel');
+  if(!audio || !btn || !cvs) return;
+  window.a = audio;
+  const ctx2d = cvs.getContext('2d');
+  let actx, analyser, dataArr, rafId = 0;
+
+  function fmt(s){ if(!isFinite(s)) return '00:00'; const m=Math.floor(s/60), sc=Math.floor(s%60); return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'); }
+  function setupAudio(){
+    if(actx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    actx = new AC();
+    const src = actx.createMediaElementSource(audio);
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 128;
+    dataArr = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);
+    analyser.connect(actx.destination);
+  }
+  function draw(){
+    const w = cvs.width = cvs.clientWidth || 280;
+    const h = cvs.height = 36;
+    ctx2d.clearRect(0,0,w,h);
+    const bars = 48;
+    const step = w / bars;
+    const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
+    if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
+    for(let i=0; i<bars; i++){
+      const val = (analyser && !audio.paused) ? (dataArr[i] / 255) : (0.12 + 0.08 * Math.sin(i * 0.45));
+      const bh = Math.max(3, val * (h - 4));
+      const x = i * step + 1;
+      const played = (i / bars) <= prog;
+      ctx2d.fillStyle = played ? 'rgba(221,194,151,0.95)' : 'rgba(221,194,151,0.28)';
+      ctx2d.fillRect(x, h - bh, Math.max(2, step - 2), bh);
+    }
+    timeLbl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration || 45);
+    if(!audio.paused) rafId = requestAnimationFrame(draw);
+  }
+  btn.addEventListener('click', async () => {
+    setupAudio();
+    if(actx && actx.state === 'suspended') await actx.resume();
+    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;'; draw(); }
+    else { audio.pause(); btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); }
+  });
+  cvs.addEventListener('click', (e) => {
+    if(!audio.duration) return;
+    const r = cvs.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+    draw();
+  });
+  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); });
+  audio.addEventListener('loadedmetadata', draw);
+  window.addEventListener('resize', draw);
+  draw();
+})();
+</script>
   
 </div>
   
@@ -352,7 +443,11 @@ input[type="range"]::-webkit-slider-runnable-track {
 <div class="card"><div class="poster skin1"><span>MOTION STUDY / 02</span><b>SG—02</b></div><div class="cap"><span>Хром в движении</span><span>&#8599;&#xFE0E;</span></div></div>
 <div class="card"><div class="poster skin2"><span>MOTION STUDY / 03</span><b>SG—03</b></div><div class="cap"><span>Янтарный след</span><span>&#8599;&#xFE0E;</span></div></div>
 </div></section>
-<section class="block" id="about"><div class="story"><div><p class="meta"><span class="gold">04 /</span> &nbsp; Bio & press</p><h2>О SALGIR<span class="gold">.</span></h2></div><div><p class="quote">«Если голосу тесно в бите — убираю дорожку, а не слово».</p><p class="bodycopy">Я собираю песню с двух сторон: как автор, которому есть что сказать, и как продюсер, который знает цену паузе. В куплете мне важен вес согласных. В припеве — мелодия, которую можно напеть без инструментала. Между ними остаётся место для слушателя: не обязательно прожить мою ночь, чтобы узнать в ней свою.</p></div></div></section>
+<section class="block" id="about"><div class="story"><div><p class="meta"><span class="gold">04 /</span> &nbsp; Bio & press</p><h2>О SALGIR<span class="gold">.</span></h2></div><div><p class="quote">«Если голосу тесно в бите — убираю дорожку, а не слово».</p><p class="bodycopy">Я собираю песню с двух сторон: как автор, которому есть что сказать, и как продюсер, который знает цену паузе. В куплете мне важен вес согласных. В припеве — мелодия, которую можно напеть без инструментала. Между ними остаётся место для слушателя: не обязательно прожить мою ночь, чтобы узнать в ней свою.</p></div></div><div id="sgEpkBox" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+  <a href="SALGIR_EPK.zip" download="SALGIR_EPK.zip" style="display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid rgba(221,194,151,.45);border-radius:999px;background:rgba(221,194,151,.1);color:#ddc297;text-decoration:none;font-size:13px;letter-spacing:.05em;text-transform:uppercase;">&#8595; Скачать Press Kit (EPK · ZIP)</a>
+  <span style="font-size:12px;opacity:.65;">Портрет · Обложка · Превью трека · Пресс-релиз</span>
+</div>
+</section>
 <section class="block" id="booking"><div class="contact glass"><p class="tag">05 / Booking · Features · Community</p><h2>На одной частоте?</h2><p class="bodycopy">Концерт, совместный трек или запрос для прессы — напишите в личные сообщения. Для фита хватит демо и пары строк об идее.</p><div class="links"><a class="action primary" href="https://vk.ru/id506085018" target="_blank" rel="noopener">Написать в VK &#8599;&#xFE0E;</a></div></div>
 <form id="salgirLeadForm" style="margin-top:22px;display:grid;gap:10px;max-width:460px">
   <input name="name" required placeholder="Ваше имя или проект" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;color:#f2f2f2;font:inherit;outline:none">
@@ -384,6 +479,66 @@ input[type="range"]::-webkit-slider-runnable-track {
     }
   });
 })();
+// === SALGIR WebAudio Studio Visualizer ===
+(function initStudioPlayer(){
+  const audio = document.getElementById('sgAudio');
+  const btn = document.getElementById('sgPlayBtn');
+  const cvs = document.getElementById('sgSpectrum');
+  const timeLbl = document.getElementById('sgTimeLabel');
+  if(!audio || !btn || !cvs) return;
+  window.a = audio;
+  const ctx2d = cvs.getContext('2d');
+  let actx, analyser, dataArr, rafId = 0;
+
+  function fmt(s){ if(!isFinite(s)) return '00:00'; const m=Math.floor(s/60), sc=Math.floor(s%60); return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'); }
+  function setupAudio(){
+    if(actx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    actx = new AC();
+    const src = actx.createMediaElementSource(audio);
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 128;
+    dataArr = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);
+    analyser.connect(actx.destination);
+  }
+  function draw(){
+    const w = cvs.width = cvs.clientWidth || 280;
+    const h = cvs.height = 36;
+    ctx2d.clearRect(0,0,w,h);
+    const bars = 48;
+    const step = w / bars;
+    const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
+    if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
+    for(let i=0; i<bars; i++){
+      const val = (analyser && !audio.paused) ? (dataArr[i] / 255) : (0.12 + 0.08 * Math.sin(i * 0.45));
+      const bh = Math.max(3, val * (h - 4));
+      const x = i * step + 1;
+      const played = (i / bars) <= prog;
+      ctx2d.fillStyle = played ? 'rgba(221,194,151,0.95)' : 'rgba(221,194,151,0.28)';
+      ctx2d.fillRect(x, h - bh, Math.max(2, step - 2), bh);
+    }
+    timeLbl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration || 45);
+    if(!audio.paused) rafId = requestAnimationFrame(draw);
+  }
+  btn.addEventListener('click', async () => {
+    setupAudio();
+    if(actx && actx.state === 'suspended') await actx.resume();
+    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;'; draw(); }
+    else { audio.pause(); btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); }
+  });
+  cvs.addEventListener('click', (e) => {
+    if(!audio.duration) return;
+    const r = cvs.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+    draw();
+  });
+  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); });
+  audio.addEventListener('loadedmetadata', draw);
+  window.addEventListener('resize', draw);
+  draw();
+})();
 </script>
 </section>
 </main><footer class="meta"><span>SALGIR &nbsp; / &nbsp; Independent audio</span><a class="textlink" href="#top">Back to top ↑</a></footer>
@@ -391,6 +546,62 @@ input[type="range"]::-webkit-slider-runnable-track {
 <dialog id="viewer"><div class="bar"><span class="tag" id="filmLabel"></span><button class="close" aria-label="Закрыть">×</button></div><div id="frame" class="poster"></div><h3 id="filmTitle"></h3><p id="filmText" class="bodycopy"></p></dialog>
 <script>
 'use strict';
+const $ = (s, p = document) => p.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const a = { paused: true, pause() { this.paused = true; } };
+function meter() {}
+
+let films = [
+  { id: 'SG-01', title: 'Канавки света', desc: 'Визуальный этюд / без звука', src: '' },
+  { id: 'SG-02', title: 'Хром в движении', desc: 'Визуальный этюд / без звука', src: '' },
+  { id: 'SG-03', title: 'Янтарный след', desc: 'Визуальный этюд / без звука', src: '' }
+];
+
+(async function initReleases() {
+  try {
+    const res = await fetch('releases.json?v=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.visuals) && data.visuals.length) {
+      films = data.visuals;
+      const gal = $('#gallery');
+      if (gal) {
+        gal.replaceChildren();
+        films.forEach((f, i) => {
+          const el = document.createElement('button');
+          el.className = 'visual';
+          el.innerHTML = `<div class="poster skin${i+1}"><span class="meta">Motion study / ${pad(i+1)}</span><b>${f.id || 'SG-0'+(i+1)}</b></div><div class="caption"><strong>${f.title}</strong><span class="gold">&#8599;&#xFE0E;</span></div>`;
+          el.onclick = () => {
+            const frame = $('#frame');
+            frame.replaceChildren();
+            frame.className = 'poster skin' + (i+1);
+            if (f.src) {
+              const v = document.createElement('video');
+              v.src = f.src; v.controls = true; v.playsInline = true; v.autoplay = true;
+              frame.append(v); a.pause();
+            }
+            $('#filmTitle').textContent = f.title;
+            $('#filmLabel').textContent = 'Motion department / ' + pad(i+1);
+            $('#filmText').textContent = f.desc;
+            $('#viewer').showModal();
+          };
+          gal.append(el);
+        });
+      }
+    }
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('track') || data.default_track;
+    const track = (data.tracks || []).find(t => t.slug === slug) || (data.tracks || [])[0];
+    if (track) {
+      if (params.get('track')) document.title = `SALGIR — «${track.title}»`;
+      const h3 = $('#music h3');
+      if (h3) h3.textContent = `SALGIR — «${track.title}»`;
+      const cov = $('#music img');
+      if (cov && track.cover) cov.src = track.cover;
+    }
+  } catch (e) { console.warn('releases.json:', e); }
+})();
 // Укажите src: "audio/track.mp3", cover: "covers/track.jpg" и свои названия.
 // Без файлов плеер синтезирует четыре инструментальных демо локально.
 const platforms=[
@@ -407,10 +618,73 @@ const canvas=$('#dust'),gc=canvas.getContext('2d'),hero=$('.hero');let mx=.65,my
 hero.onpointermove=e=>{let r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height};
 function dust(time=0){cancelAnimationFrame(anim);let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gc.clearRect(0,0,w,h);for(let i=1;i<=58;i++){let x=(i*.618034%1*w+Math.sin(time*.00015+i)*7+mx*(i%9))%w,y=(i*.754878%1*h+my*(i%8)+Math.cos(time*.00012+i)*9)%h;gc.fillStyle=`rgba(221,194,151,${.12+(i%4)*.06})`;gc.fillRect(x,y,i%7===0?2:1,1)}if(motion&&visible&&!document.hidden)anim=requestAnimationFrame(dust)}
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;dust()}).observe(hero);document.addEventListener('visibilitychange',()=>dust());window.addEventListener('resize',()=>{dust();if(a.paused)meter()});dust();
+// === SALGIR WebAudio Studio Visualizer ===
+(function initStudioPlayer(){
+  const audio = document.getElementById('sgAudio');
+  const btn = document.getElementById('sgPlayBtn');
+  const cvs = document.getElementById('sgSpectrum');
+  const timeLbl = document.getElementById('sgTimeLabel');
+  if(!audio || !btn || !cvs) return;
+  window.a = audio;
+  const ctx2d = cvs.getContext('2d');
+  let actx, analyser, dataArr, rafId = 0;
+
+  function fmt(s){ if(!isFinite(s)) return '00:00'; const m=Math.floor(s/60), sc=Math.floor(s%60); return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0'); }
+  function setupAudio(){
+    if(actx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    actx = new AC();
+    const src = actx.createMediaElementSource(audio);
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 128;
+    dataArr = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);
+    analyser.connect(actx.destination);
+  }
+  function draw(){
+    const w = cvs.width = cvs.clientWidth || 280;
+    const h = cvs.height = 36;
+    ctx2d.clearRect(0,0,w,h);
+    const bars = 48;
+    const step = w / bars;
+    const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
+    if(analyser && !audio.paused) analyser.getByteFrequencyData(dataArr);
+    for(let i=0; i<bars; i++){
+      const val = (analyser && !audio.paused) ? (dataArr[i] / 255) : (0.12 + 0.08 * Math.sin(i * 0.45));
+      const bh = Math.max(3, val * (h - 4));
+      const x = i * step + 1;
+      const played = (i / bars) <= prog;
+      ctx2d.fillStyle = played ? 'rgba(221,194,151,0.95)' : 'rgba(221,194,151,0.28)';
+      ctx2d.fillRect(x, h - bh, Math.max(2, step - 2), bh);
+    }
+    timeLbl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration || 45);
+    if(!audio.paused) rafId = requestAnimationFrame(draw);
+  }
+  btn.addEventListener('click', async () => {
+    setupAudio();
+    if(actx && actx.state === 'suspended') await actx.resume();
+    if(audio.paused){ await audio.play(); btn.innerHTML = '&#10074;&#10074;'; draw(); }
+    else { audio.pause(); btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); }
+  });
+  cvs.addEventListener('click', (e) => {
+    if(!audio.duration) return;
+    const r = cvs.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+    draw();
+  });
+  audio.addEventListener('ended', () => { btn.innerHTML = '&#9654;'; cancelAnimationFrame(rafId); draw(); });
+  audio.addEventListener('loadedmetadata', draw);
+  window.addEventListener('resize', draw);
+  draw();
+})();
 </script>
 <!-- Публикация: сохраните как index.html и загрузите в корень статического хостинга.
 Портрет hero-portrait.jpg положите рядом. Для персональных страниц замените поисковые URL
 в platforms; при наличии официального Telegram замените ссылку «Поделиться» на адрес канала. -->
 
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+</body></script>
 </body>
 </html>
