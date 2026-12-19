@@ -55,7 +55,7 @@ body{background:#070709 !important;color:#e6e8ed !important;}
 <button class="btn" type="submit">Отметиться на глобусе &#8599;&#xFE0E;</button><div id="stMsg" style="font-size:12px;color:var(--gold);margin-top:8px;"></div>
 </form></div><div class="card"><h2>Активные сигналы (<span id="cntCities">0</span>)</h2><div class="feed" id="feedBox"></div></div></div></div>
 <script>
-const TG_URL="https://" + "api.telegram.org/bot9153014103:AAFqgXLPl8ZP-vK7BNE-vI_yMFD4Ncxm4FU/sendMessage",CHAT_ID="8909081217";
+const SG_LEAD="https://friday-gateway.salgir-studio.workers.dev/lead";
 const GPS={'белгород':[50.59,36.58],'москва':[55.75,37.61],'санкт-петербург':[59.93,30.33],'питер':[59.93,30.33],'воронеж':[51.66,39.20],'казань':[55.79,49.10],'екатеринбург':[56.83,60.60],'новосибирск':[55.00,82.93],'краснодар':[45.03,38.97],'сочи':[43.58,39.72],'ростов':[47.23,39.70],'минск':[53.90,27.56],'алматы':[43.23,76.88],'астана':[51.16,71.47],'ташкент':[41.29,69.24],'калининград':[54.71,20.45],'владивосток':[43.11,131.88],'лондон':[51.50,-0.12],'берлин':[52.52,13.40],'дубай':[25.20,55.27],'нью-йорк':[40.71,-74.00]};
 const DEF=[{city:'Белгород',lat:50.59,lng:36.58,note:'Студия SALGIR · Точка старта'},{city:'Москва',lat:55.75,lng:37.61,note:'Влюбился я в ночном эфире'},{city:'Санкт-Петербург',lat:59.93,lng:30.33,note:'На репите с первого дня'},{city:'Екатеринбург',lat:56.83,lng:60.60,note:'Урал на связи!'},{city:'Алматы',lat:43.23,lng:76.88,note:'Ждём новые релизы'}];
 const LAND=[
@@ -126,7 +126,7 @@ document.getElementById('checkinForm').onsubmit=async e=>{
   const [lat,lng]=c||[50+(Math.random()*14-7),40+(Math.random()*40-20)];
   const saved=JSON.parse(localStorage.getItem('salgir_globe_pins')||'[]');saved.push({city,user,note,lat,lng});localStorage.setItem('salgir_globe_pins',JSON.stringify(saved));
   renderFeed();tLat=lat;tLng=lng;document.getElementById('stMsg').textContent='✓ Маяк зажжён: '+city;e.target.reset();
-  try{await fetch(TG_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:'🌍 Отметка SALGIR Globe: '+city+' ('+(user||'Аноним')+') — '+(note||'—')})});}catch(_){}
+  try{const response=await fetch(SG_LEAD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:user.slice(0,80)||'Аноним',contact:'SALGIR Globe',message:city.slice(0,100)+' — '+note.slice(0,600)})});if(!response.ok||!(await response.json()).ok)throw Error()}catch(_){document.getElementById('stMsg').textContent='Маяк сохранён на устройстве. Шлюз не подтвердил приём.'}
 };
 renderFeed();draw();
 </script></body></html>
