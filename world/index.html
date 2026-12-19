@@ -45,19 +45,18 @@ body{background:#070709 !important;color:#e6e8ed !important;}
 .action.primary,.button[type="submit"],.btn,.cta,.play-core,.play{background-image:none!important;}
 .action.primary:hover,button[type="submit"]:hover,.platform:hover,.lab-card:hover,.btn:hover,.cta:hover,.play-core:hover,.play:hover{background-color:#111116!important;border-color:#c8ced8!important;}
 .platform:hover,.lab-card:hover{transform:translateY(-3px)!important;}
-</style></head><body><div class="wrap">
+.stats,.under,.ctrl{display:flex;gap:10px}.stats{margin:18px 0}.stats div{flex:1;background:#ffffff08;border:1px solid #ffffff20;border-radius:14px;padding:12px 16px;font-size:12px;color:#b8bec9}.stats b{display:block;color:white;font-size:23px;font-weight:500}.under{justify-content:space-between;flex-wrap:wrap;margin:12px 0;color:#b8bec9;font-size:11px}.under a{color:inherit}.ctrl{position:absolute;z-index:2;right:12px;top:12px;gap:5px}.ctrl button,.feed button{color:#eef0f4;background:#101116;border:1px solid #ffffff26;border-radius:10px;padding:10px;cursor:pointer}.ctrl button{min-width:40px}.feed button{text-align:left;width:100%;margin-bottom:6px;overflow-wrap:anywhere}.ctrl button:hover,.feed button:hover{border-color:#c8ced8}.agree{display:block;font-size:12px;line-height:1.55;color:#bbc1cc;margin:0 0 12px}.agree input{width:auto}.globe-wrap{background:radial-gradient(ellipse,#191e28,#070709 75%)}.card{background:#ffffff08;min-width:0}.feed{font-size:13px;color:#bbc1cc}.feed button div{color:#b8bec9;margin-top:5px}@media(max-width:520px){.row{grid-template-columns:1fr}.stats div{padding:10px}.globe-hint{font-size:10px}.tag{font-size:9px}.back{white-space:nowrap}}</style></head><body><div class="wrap">
 <header><span class="tag">SALGIR · 3D LISTENER GLOBE</span><a class="back" href="../">← На главный сайт</a></header>
-<h1>Глобус слушателей SALGIR</h1><p class="sub">Вращай планету мышью или пальцем и отметь свой город — зажги золотой маяк и луч связи со студией</p>
-<div class="globe-wrap"><canvas id="globeCvs"></canvas><div class="globe-hint">Потяни шар мышью или пальцем · Вращение 360°</div></div>
-<div class="panel"><div class="card"><h2>Зажечь свой город на глобусе</h2><form id="checkinForm">
-<div class="row"><input id="cityIn" type="text" required placeholder="Ваш город (например, Белгород)"><input id="nameIn" type="text" placeholder="Имя или @ник"></div>
-<input id="noteIn" type="text" placeholder="Строчка для SALGIR (необязательно)" style="margin-bottom:12px;">
-<button class="btn" type="submit">Отметиться на глобусе &#8599;&#xFE0E;</button><div id="stMsg" style="font-size:12px;color:var(--gold);margin-top:8px;"></div>
-</form></div><div class="card"><h2>Активные сигналы (<span id="cntCities">0</span>)</h2><div class="feed" id="feedBox"></div></div></div></div>
+<h1>Глобус слушателей SALGIR</h1><p class="sub">Вращай планету мышью или пальцем и отметь свой город — зажги серебряный маяк и луч связи со студией</p>
+<div class="stats"><div><b id="signals">—</b>Сигналы</div><div><b id="cities">—</b>Города</div><div><b id="countries">—</b>Страны</div></div>
+<div class="globe-wrap"><div class="ctrl"><button id="studio">Белгород</button><button id="minus" aria-label="Уменьшить">−</button><button id="plus" aria-label="Увеличить">+</button></div><canvas id="globeCvs"></canvas><div class="globe-hint">Потяни шар мышью или пальцем · Вращение 360°</div></div>
+<div class="under"><span id="sync" role="status">Подключение…</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div><div class="panel"><div class="card"><h2>Зажечь свой город на глобусе</h2><form id="checkinForm">
+<div class="row"><input id="cityIn" maxlength="70" type="text" required placeholder="Ваш город (например, Белгород)"><input id="nameIn" maxlength="40" type="text" placeholder="Имя или @ник"></div>
+<input id="noteIn" maxlength="180" type="text" placeholder="Строчка для SALGIR (необязательно)" style="margin-bottom:12px;">
+<label class="agree"><input id="consent" type="checkbox" required> Согласен на публикацию города, страны, псевдонима и текста после проверки. Для поиска города его название передаётся OpenStreetMap. Не указывай адрес и контакты.</label><button class="btn" type="submit">Отметиться на глобусе &#8599;&#xFE0E;</button><div id="stMsg" role="status" style="font-size:12px;color:var(--gold);margin-top:8px;"></div>
+</form></div><div class="card"><h2>Последние сигналы</h2><div class="feed" id="feedBox"></div></div></div></div>
 <script>
 const SG_LEAD="https://friday-gateway.salgir-studio.workers.dev/lead";
-const GPS={'белгород':[50.59,36.58],'москва':[55.75,37.61],'санкт-петербург':[59.93,30.33],'питер':[59.93,30.33],'воронеж':[51.66,39.20],'казань':[55.79,49.10],'екатеринбург':[56.83,60.60],'новосибирск':[55.00,82.93],'краснодар':[45.03,38.97],'сочи':[43.58,39.72],'ростов':[47.23,39.70],'минск':[53.90,27.56],'алматы':[43.23,76.88],'астана':[51.16,71.47],'ташкент':[41.29,69.24],'калининград':[54.71,20.45],'владивосток':[43.11,131.88],'лондон':[51.50,-0.12],'берлин':[52.52,13.40],'дубай':[25.20,55.27],'нью-йорк':[40.71,-74.00]};
-const DEF=[{city:'Белгород',lat:50.59,lng:36.58,note:'Студия SALGIR · Точка старта'},{city:'Москва',lat:55.75,lng:37.61,note:'Влюбился я в ночном эфире'},{city:'Санкт-Петербург',lat:59.93,lng:30.33,note:'На репите с первого дня'},{city:'Екатеринбург',lat:56.83,lng:60.60,note:'Урал на связи!'},{city:'Алматы',lat:43.23,lng:76.88,note:'Ждём новые релизы'}];
 const LAND=[
 [[36,-9],[43,-9],[48,-4],[51,2],[54,8],[58,10],[60,5],[65,12],[70,20],[71,28],[69,33],[66,40],[69,60],[73,80],[76,105],[72,130],[66,170],[60,165],[52,158],[45,136],[35,129],[31,121],[22,114],[14,109],[8,105],[2,103],[7,98],[16,97],[22,90],[15,80],[8,77],[20,72],[25,62],[24,55],[13,44],[20,39],[31,34],[36,28],[38,22],[41,18],[44,12],[43,5],[36,-5]],
 [[50,-5],[54,-3],[58,-5],[58,-2],[53,1],[51,1],[50,-5]],[[31,130],[35,136],[40,141],[44,144],[42,140],[35,133],[31,130]],
@@ -67,15 +66,33 @@ const LAND=[
 [[11,-74],[10,-62],[4,-51],[-3,-42],[-7,-35],[-15,-39],[-23,-42],[-33,-53],[-42,-64],[-54,-68],[-53,-74],[-45,-75],[-33,-71],[-18,-70],[-5,-81],[2,-79],[9,-77],[11,-74]],
 [[-12,131],[-14,136],[-18,146],[-28,153],[-38,147],[-35,136],[-34,115],[-22,114],[-15,124],[-12,131]]
 ];
-const getPins=()=>[...DEF,...JSON.parse(localStorage.getItem('salgir_globe_pins')||'[]')];
-function renderFeed(){
-  const pins=getPins();document.getElementById('cntCities').textContent=pins.length;
-  const feed=document.getElementById('feedBox');feed.innerHTML='';
-  pins.slice().reverse().forEach(p=>{
-    const it=document.createElement('div');it.className='feed-item';
-    it.innerHTML='<strong>'+p.city+'</strong>'+(p.user?' · '+p.user:'')+'<div style="opacity:.75;margin-top:2px;">'+(p.note||'Слушает SALGIR')+'</div>';
-    feed.appendChild(it);
-  });
+const api=new URL('/world',SG_LEAD), el=id=>document.getElementById(id);
+let pins=[{city:'Белгород',lat:50.59,lng:36.58}], zoom=1, hold=0, busy=false;
+const getPins=()=>pins;
+function focusCity(p){
+ tLat=p.lat;tLng=rotLng+((p.lng-rotLng)%360+540)%360-180;hold=performance.now()+8000;
+}
+async function refresh(){
+ if(busy||document.hidden)return;
+ busy=true;
+ try{
+ const r=await fetch(api,{cache:'no-store',signal:AbortSignal.timeout(12000)}),data=await r.json();
+ if(!r.ok||!data.ok||!data.stats)throw Error();
+ pins=[pins[0],...data.points.filter(p=>!(p.city==='Белгород'&&p.country==='RU'))];
+ for(const k of ['signals','cities','countries'])el(k).textContent=data.stats[k];
+ el('sync').textContent='Обновлено в '+new Date().toLocaleTimeString('ru-RU');
+ const box=el('feedBox');box.replaceChildren();
+ if(!data.feed.length)box.textContent='Пока нет опубликованных сигналов. Первым может стать твой.';
+ for(const p of data.feed){
+ const row=document.createElement('button');row.className='feed-item';
+ const title=document.createElement('strong');title.textContent=p.city+' · '+p.country;
+ row.append(title,document.createTextNode(p.nickname?' · '+p.nickname:''));
+ if(p.note){const n=document.createElement('div');n.textContent=p.note;row.append(n)}
+ row.onclick=()=>{focusCity(p);el('globeCvs').scrollIntoView({block:'center',behavior:'smooth'})};
+ box.append(row);
+ }
+ }catch{el('sync').textContent='Нет связи с картой · повтор через минуту'}
+ finally{busy=false}
 }
 const cvs=document.getElementById('globeCvs'),ctx=cvs.getContext('2d');
 let rotLng=42,rotLat=36,tLng=null,tLat=null,drag=false,lx=0,ly=0;
@@ -87,9 +104,9 @@ function proj(lat,lng,cx,cy,R){
   return {x:cx+R*Math.cos(p)*Math.sin(l),y:cy-R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l)),z:Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l)};
 }
 function draw(){
-  const w=cvs.width=cvs.clientWidth||800,h=cvs.height=cvs.clientHeight||460,cx=w/2,cy=h/2,R=Math.min(w,h)*0.41;
+  const w=cvs.width=cvs.clientWidth||800,h=cvs.height=cvs.clientHeight||460,cx=w/2,cy=h/2,R=Math.min(w,h)*0.41*zoom;
   ctx.clearRect(0,0,w,h);
-  if(tLng!==null){rotLng+=(tLng-rotLng)*0.08;rotLat+=(tLat-rotLat)*0.08;if(Math.abs(tLng-rotLng)<0.2)tLng=null;}else if(!drag)rotLng+=0.14;
+  if(tLng!==null){rotLng+=(tLng-rotLng)*0.08;rotLat+=(tLat-rotLat)*0.08;if(Math.abs(tLng-rotLng)<0.2&&Math.abs(tLat-rotLat)<0.2)tLng=null;}else if(!drag&&performance.now()>hold)rotLng=(rotLng+.10)%360;
   const atm=ctx.createRadialGradient(cx,cy,R*0.88,cx,cy,R*1.14);atm.addColorStop(0,'rgba(184,190,201,0.16)');atm.addColorStop(1,'rgba(184,190,201,0)');
   ctx.fillStyle=atm;ctx.beginPath();ctx.arc(cx,cy,R*1.14,0,Math.PI*2);ctx.fill();
   const sph=ctx.createRadialGradient(cx-R*0.28,cy-R*0.28,R*0.1,cx,cy,R);sph.addColorStop(0,'#1c1e24');sph.addColorStop(1,'#090807');
@@ -106,27 +123,36 @@ function draw(){
   const pins=getPins(),home=proj(50.59,36.58,cx,cy,R);
   pins.forEach(pin=>{
     if(pin.city==='Белгород')return;const d=proj(pin.lat,pin.lng,cx,cy,R);
-    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(184,190,201,0.48)';ctx.lineWidth=1.2;ctx.stroke();}
+    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(184,190,201,0.48)';ctx.lineWidth=1.2;ctx.stroke();
+      const f=(performance.now()/3600+Math.abs(pin.lng)/180)%1,g=1-f;
+      ctx.fillStyle='#f0f7ff';ctx.beginPath();ctx.arc(g*g*home.x+2*g*f*mx+f*f*d.x,g*g*home.y+2*g*f*my+f*f*d.y,1.9,0,Math.PI*2);ctx.fill();}
   });
   const pulse=(Math.sin(performance.now()*0.005)+1)*0.5;
-  pins.forEach(pin=>{
+  const labels=[];pins.forEach(pin=>{
     const p=proj(pin.lat,pin.lng,cx,cy,R);
     if(p.z>0.06){
       ctx.beginPath();ctx.arc(p.x,p.y,5+pulse*6,0,Math.PI*2);ctx.strokeStyle='rgba(184,190,201,'+(0.55*(1-pulse))+')';ctx.lineWidth=1.2;ctx.stroke();
       ctx.beginPath();ctx.arc(p.x,p.y,pin.city==='Белгород'?4.5:3.4,0,Math.PI*2);ctx.fillStyle='#eef0f4';ctx.fill();
-      ctx.font='600 10px -apple-system,sans-serif';ctx.fillStyle='#b8bec9';ctx.fillText(pin.city.toUpperCase(),p.x+8,p.y+3);
+      if(labels.some(l=>Math.abs(p.x-l.x)<105&&Math.abs(p.y-l.y)<15))return;labels.push(p);ctx.font='600 10px -apple-system,sans-serif';ctx.fillStyle='#b8bec9';ctx.fillText(pin.city.toUpperCase(),p.x+8,p.y+3);
     }
   });
   ctx.restore();requestAnimationFrame(draw);
 }
-document.getElementById('checkinForm').onsubmit=async e=>{
-  e.preventDefault();const city=document.getElementById('cityIn').value.trim(),user=document.getElementById('nameIn').value.trim(),note=document.getElementById('noteIn').value.trim();if(!city)return;
-  let c=GPS[city.toLowerCase()];
-  if(!c)try{const gr=await fetch('https://'+'nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city));const gd=await gr.json();if(gd&&gd[0])c=[parseFloat(gd[0].lat),parseFloat(gd[0].lon)];}catch(_){}
-  const [lat,lng]=c||[50+(Math.random()*14-7),40+(Math.random()*40-20)];
-  const saved=JSON.parse(localStorage.getItem('salgir_globe_pins')||'[]');saved.push({city,user,note,lat,lng});localStorage.setItem('salgir_globe_pins',JSON.stringify(saved));
-  renderFeed();tLat=lat;tLng=lng;document.getElementById('stMsg').textContent='✓ Маяк зажжён: '+city;e.target.reset();
-  try{const response=await fetch(SG_LEAD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:user.slice(0,80)||'Аноним',contact:'SALGIR Globe',message:city.slice(0,100)+' — '+note.slice(0,600)})});if(!response.ok||!(await response.json()).ok)throw Error()}catch(_){document.getElementById('stMsg').textContent='Маяк сохранён на устройстве. Шлюз не подтвердил приём.'}
+el('checkinForm').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.target,btn=form.querySelector('button'),msg=el('stMsg');
+ btn.disabled=true;msg.textContent='Ищем город…';
+ try{
+ const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:el('cityIn').value,nickname:el('nameIn').value,note:el('noteIn').value,consent:el('consent').checked}),signal:AbortSignal.timeout(16000)});
+ const d=await r.json();
+ if(!r.ok||!d.ok){msg.textContent=d.error||'Не удалось отправить сигнал.';return}
+ msg.textContent=d.city+' · '+d.country+' — сигнал на проверке. После одобрения он появится на карте.';form.reset();
+ }catch{msg.textContent='Не удалось подтвердить отправку. Проверь связь.'}
+ finally{btn.disabled=false}
 };
-renderFeed();draw();
+el('plus').onclick=()=>zoom=Math.min(2.4,zoom+.2);
+el('minus').onclick=()=>zoom=Math.max(.8,zoom-.2);
+el('studio').onclick=()=>{zoom=1;focusCity(pins[0])};
+cvs.onpointercancel=cvs.onpointerup;
+refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);draw();
 </script></body></html>
