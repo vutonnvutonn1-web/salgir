@@ -47,10 +47,10 @@ body{background:#070709 !important;color:#e6e8ed !important;}
 .platform:hover,.lab-card:hover{transform:translateY(-3px)!important;}
 .stats,.under,.ctrl{display:flex;gap:10px}.stats{margin:18px 0}.stats div{flex:1;background:#ffffff08;border:1px solid #ffffff20;border-radius:14px;padding:12px 16px;font-size:12px;color:#b8bec9}.stats b{display:block;color:white;font-size:23px;font-weight:500}.under{justify-content:space-between;flex-wrap:wrap;margin:12px 0;color:#b8bec9;font-size:11px}.under a{color:inherit}.ctrl{position:absolute;z-index:2;right:12px;top:12px;gap:5px}.ctrl button,.feed button{color:#eef0f4;background:#101116;border:1px solid #ffffff26;border-radius:10px;padding:10px;cursor:pointer}.ctrl button{min-width:40px}.feed button{text-align:left;width:100%;margin-bottom:6px;overflow-wrap:anywhere}.ctrl button:hover,.feed button:hover{border-color:#c8ced8}.agree{display:block;font-size:12px;line-height:1.55;color:#bbc1cc;margin:0 0 12px}.agree input{width:auto}.globe-wrap{background:radial-gradient(ellipse,#191e28,#070709 75%)}.card{background:#ffffff08;min-width:0}.feed{font-size:13px;color:#bbc1cc}.feed button div{color:#b8bec9;margin-top:5px}@media(max-width:520px){.row{grid-template-columns:1fr}.stats div{padding:10px}.globe-hint{font-size:10px}.tag{font-size:9px}.back{white-space:nowrap}}</style></head><body><div class="wrap">
 <header><span class="tag">SALGIR · 3D LISTENER GLOBE</span><a class="back" href="../">← На главный сайт</a></header>
-<h1>Глобус слушателей SALGIR</h1><p class="sub">Вращай планету мышью или пальцем и отметь свой город — зажги серебряный маяк и луч связи со студией</p>
+<h1>Глобус слушателей SALGIR</h1><p class="sub">Белые маяки — города слушателей. Выбери сигнал в ленте, чтобы увидеть его на глобусе.</p>
 <div class="stats"><div><b id="signals">—</b>Сигналы</div><div><b id="cities">—</b>Города</div><div><b id="countries">—</b>Страны</div></div>
 <div class="globe-wrap"><div class="ctrl"><button id="studio">Белгород</button><button id="minus" aria-label="Уменьшить">−</button><button id="plus" aria-label="Увеличить">+</button></div><canvas id="globeCvs"></canvas><div class="globe-hint">Потяни шар мышью или пальцем · Вращение 360°</div></div>
-<div class="under"><span id="sync" role="status">Подключение…</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div><div class="panel"><div class="card"><h2>Зажечь свой город на глобусе</h2><form id="checkinForm">
+<div class="under"><span id="sync" role="status">Подключение…</span><a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA Earth Observatory · Black Marble 2016</a><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div><div class="panel"><div class="card"><h2>Зажечь свой город на глобусе</h2><form id="checkinForm">
 <div class="row"><input id="cityIn" maxlength="70" type="text" required placeholder="Ваш город (например, Белгород)"><input id="nameIn" maxlength="40" type="text" placeholder="Имя или @ник"></div>
 <input id="noteIn" maxlength="180" type="text" placeholder="Строчка для SALGIR (необязательно)" style="margin-bottom:12px;">
 <label class="agree"><input id="consent" type="checkbox" required> Согласен на публикацию города, страны, псевдонима и текста после проверки. Для поиска города его название передаётся OpenStreetMap. Не указывай адрес и контакты.</label><button class="btn" type="submit">Отметиться на глобусе &#8599;&#xFE0E;</button><div id="stMsg" role="status" style="font-size:12px;color:var(--gold);margin-top:8px;"></div>
@@ -95,7 +95,7 @@ async function refresh(){
  finally{busy=false}
 }
 const cvs=document.getElementById('globeCvs'),ctx=cvs.getContext('2d');
-let rotLng=42,rotLat=36,tLng=null,tLat=null,drag=false,lx=0,ly=0;
+let rotLng=62,rotLat=47,tLng=null,tLat=null,drag=false,lx=0,ly=0;
 cvs.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;tLng=null;cvs.setPointerCapture(e.pointerId);};
 cvs.onpointermove=e=>{if(!drag)return;rotLng-=(e.clientX-lx)*0.42;rotLat=Math.max(-75,Math.min(75,rotLat+(e.clientY-ly)*0.35));lx=e.clientX;ly=e.clientY;};
 cvs.onpointerup=()=>{drag=false;};
@@ -103,10 +103,94 @@ function proj(lat,lng,cx,cy,R){
   const p=lat*Math.PI/180,l=(lng-rotLng)*Math.PI/180,p0=rotLat*Math.PI/180;
   return {x:cx+R*Math.cos(p)*Math.sin(l),y:cy-R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l)),z:Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l)};
 }
+let paintNight=null;
+function setupNight(){
+ const sky=document.createElement('canvas'),gl=sky.getContext('webgl',{alpha:false,antialias:false,depth:false});
+ if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<3600)return;
+ const program=gl.createProgram();
+ function compile(type,src){
+  const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error('shader');
+  gl.attachShader(program,shader);
+ }
+ compile(gl.VERTEX_SHADER,`attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}`);
+ compile(gl.FRAGMENT_SHADER,`precision highp float;
+ uniform sampler2D earth;
+ uniform vec2 size;
+ uniform vec2 angle;
+ uniform float radius;
+ float hash(vec2 p){return fract(sin(dot(mod(p,800.),vec2(12.9898,78.233)))*43758.5453);}
+ float stars(vec2 p,float scale,float seed){
+  vec2 q=p/scale+seed;
+  vec2 cell=floor(q);
+  float rnd=hash(cell);
+  vec2 offset=vec2(hash(cell+17.),hash(cell+57.))*.76+.12;
+  float d=length(fract(q)-offset)*scale;
+  return step(.77,rnd)*(.14+.72*hash(cell+92.))*exp(-d*d*.82);
+ }
+ void main(){
+  vec2 p=gl_FragCoord.xy-size*.5;
+  vec2 n=p/radius;
+  float r=length(n);
+  vec3 ice=vec3(.55,.75,1.);
+  vec3 light=normalize(vec3(-.6,.8,.24));
+  float lit=clamp(.52+dot(n,light.xy)*.44,.05,1.);
+  float a=abs(r-1.);
+  vec3 haze=ice*lit*(.35*exp(-a*62.)+.105*exp(-a*10.));
+  if(r>1.){
+   vec2 space=p+vec2(sin(angle.x),angle.y)*13.;
+   float dust=stars(space,22.,1.)+stars(space*1.35,16.,8.)*.35;
+   gl_FragColor=vec4(vec3(.016,.019,.032)+haze+vec3(.83,.89,1.)*dust,1.);return;
+  }
+  float z=sqrt(max(0.,1.-r*r));
+  float sy=sin(angle.y),cy=cos(angle.y);
+  float lat=asin(clamp(n.y*cy+z*sy,-1.,1.));
+  float lon=angle.x+atan(n.x,z*cy-n.y*sy);
+  vec2 uv=vec2(fract(.5+lon/6.28318530718),.5-lat/3.14159265359);
+  vec3 raw=texture2D(earth,uv).rgb;
+  float lum=dot(raw,vec3(.28,.55,.17));
+  float warm=smoothstep(.04,.40,raw.r-raw.b+.12*lum);
+  vec3 ground=mix(vec3(lum)*vec3(.75,.91,1.16),raw,.36+.58*warm);
+  vec3 color=ground*(.94+.40*z+.25*lit)+vec3(.014,.023,.042)*(.55+lit);
+  color+=haze+ice*lit*pow(1.-z,3.)*.28;
+  gl_FragColor=vec4(color,1.);
+ }`);
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+ gl.useProgram(program);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const pos=gl.getAttribLocation(program,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ const uni=x=>gl.getUniformLocation(program,x),sz=uni('size'),ang=uni('angle'),rad=uni('radius');
+ const img=new Image();
+ img.onload=()=>{
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+  if(gl.getError()!==gl.NO_ERROR)return;
+  sky.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  cvs.style.position='relative';cvs.before(sky);
+  sky.addEventListener('webglcontextlost',()=>{paintNight=null;sky.remove()});
+  paintNight=(w,h,R,dpr)=>{
+   if(sky.width!==cvs.width||sky.height!==cvs.height){sky.width=cvs.width;sky.height=cvs.height;gl.viewport(0,0,sky.width,sky.height)}
+   gl.uniform2f(sz,sky.width,sky.height);gl.uniform1f(rad,R*dpr);
+   gl.uniform2f(ang,rotLng*Math.PI/180,rotLat*Math.PI/180);
+   gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+ };
+ img.src='./black-marble-2016-d87de751a264e4f8.jpg';
+}
+try{setupNight()}catch{}
+let previous=0;
 function draw(){
-  const w=cvs.width=cvs.clientWidth||800,h=cvs.height=cvs.clientHeight||460,cx=w/2,cy=h/2,R=Math.min(w,h)*0.41*zoom;
+  const now=performance.now(),dt=Math.min(48,now-previous);previous=now;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cvs.clientWidth||800,h=cvs.clientHeight||460,cx=w/2,cy=h/2,R=Math.min(w,h)*0.41*zoom;
+  if(cvs.width!==Math.round(w*dpr)||cvs.height!==Math.round(h*dpr)){cvs.width=Math.round(w*dpr);cvs.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
-  if(tLng!==null){rotLng+=(tLng-rotLng)*0.08;rotLat+=(tLat-rotLat)*0.08;if(Math.abs(tLng-rotLng)<0.2&&Math.abs(tLat-rotLat)<0.2)tLng=null;}else if(!drag&&performance.now()>hold)rotLng=(rotLng+.10)%360;
+  if(tLng!==null){rotLng+=(tLng-rotLng)*0.08;rotLat+=(tLat-rotLat)*0.08;if(Math.abs(tLng-rotLng)<0.2&&Math.abs(tLat-rotLat)<0.2)tLng=null;}else if(!drag&&performance.now()>hold)rotLng=(rotLng+dt*.0025)%360;
+  if(paintNight){paintNight(w,h,R,dpr);ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip()}else{
   const atm=ctx.createRadialGradient(cx,cy,R*0.88,cx,cy,R*1.14);atm.addColorStop(0,'rgba(184,190,201,0.16)');atm.addColorStop(1,'rgba(184,190,201,0)');
   ctx.fillStyle=atm;ctx.beginPath();ctx.arc(cx,cy,R*1.14,0,Math.PI*2);ctx.fill();
   const sph=ctx.createRadialGradient(cx-R*0.28,cy-R*0.28,R*0.1,cx,cy,R);sph.addColorStop(0,'#1c1e24');sph.addColorStop(1,'#090807');
@@ -120,10 +204,11 @@ function draw(){
     poly.forEach((pt,i)=>{const p=proj(pt[0],pt[1],cx,cy,R);if(p.z>-0.15)vis++;i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});
     if(vis>1){ctx.fillStyle='rgba(184,190,201,0.13)';ctx.strokeStyle='rgba(184,190,201,0.42)';ctx.lineWidth=1.1;ctx.fill();ctx.stroke();}
   });
+  }
   const pins=getPins(),home=proj(50.59,36.58,cx,cy,R);
   pins.forEach(pin=>{
     if(pin.city==='Белгород')return;const d=proj(pin.lat,pin.lng,cx,cy,R);
-    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(184,190,201,0.48)';ctx.lineWidth=1.2;ctx.stroke();
+    if(home.z>0&&d.z>0){const mx=(home.x+d.x)/2,my=(home.y+d.y)/2-Math.hypot(d.x-home.x,d.y-home.y)*0.28;ctx.beginPath();ctx.moveTo(home.x,home.y);ctx.quadraticCurveTo(mx,my,d.x,d.y);ctx.strokeStyle='rgba(184,190,201,0.48)';ctx.strokeStyle='rgba(217,235,255,.82)';ctx.shadowColor='#9cc7ff';ctx.shadowBlur=6;ctx.lineWidth=1.4;ctx.stroke();ctx.shadowBlur=0;
       const f=(performance.now()/3600+Math.abs(pin.lng)/180)%1,g=1-f;
       ctx.fillStyle='#f0f7ff';ctx.beginPath();ctx.arc(g*g*home.x+2*g*f*mx+f*f*d.x,g*g*home.y+2*g*f*my+f*f*d.y,1.9,0,Math.PI*2);ctx.fill();}
   });
@@ -132,8 +217,10 @@ function draw(){
     const p=proj(pin.lat,pin.lng,cx,cy,R);
     if(p.z>0.06){
       ctx.beginPath();ctx.arc(p.x,p.y,5+pulse*6,0,Math.PI*2);ctx.strokeStyle='rgba(184,190,201,'+(0.55*(1-pulse))+')';ctx.lineWidth=1.2;ctx.stroke();
-      ctx.beginPath();ctx.arc(p.x,p.y,pin.city==='Белгород'?4.5:3.4,0,Math.PI*2);ctx.fillStyle='#eef0f4';ctx.fill();
-      if(labels.some(l=>Math.abs(p.x-l.x)<105&&Math.abs(p.y-l.y)<15))return;labels.push(p);ctx.font='600 10px -apple-system,sans-serif';ctx.fillStyle='#b8bec9';ctx.fillText(pin.city.toUpperCase(),p.x+8,p.y+3);
+      ctx.beginPath();ctx.arc(p.x,p.y,pin.city==='Белгород'?4.5:3.4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.shadowColor='#93caff';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
+      if(labels.some(l=>Math.abs(p.x-l.x)<105&&Math.abs(p.y-l.y)<15))return;labels.push(p);ctx.font='600 10px -apple-system,sans-serif';const name=pin.city.toUpperCase(),width=ctx.measureText(name).width;
+      const tx=p.x+width+15>Math.min(w,cx+R)?p.x-9-width:p.x+9;
+      ctx.fillStyle='rgba(4,9,16,.78)';ctx.fillRect(tx-4,p.y-9,width+8,17);ctx.fillStyle='#f0f5ff';ctx.fillText(name,tx,p.y+3);
     }
   });
   ctx.restore();requestAnimationFrame(draw);
