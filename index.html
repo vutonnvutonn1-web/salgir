@@ -902,7 +902,7 @@ document.addEventListener('pointermove', e => {
   if(sb){
     sb.onclick = function(e){
       e.preventDefault(); e.stopPropagation();
-      const u = location.href, encU = encodeURIComponent(u), encT = encodeURIComponent('SALGIR — «Влюбился я»');
+      const u = location.href, encU = encodeURIComponent(u), encT = encodeURIComponent(window.sgTrackTitle || 'SALGIR — «Влюбился я»');
       let ov = document.getElementById('sgShareOverlay'); if(ov) ov.remove();
       ov = document.createElement('div'); ov.id = 'sgShareOverlay';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.84);display:flex;align-items:center;justify-content:center;padding:20px;';
@@ -1019,3 +1019,35 @@ document.addEventListener('pointermove', e => {
 </body>
 
 </html>
+<script>
+(async()=>{
+ const $=s=>document.querySelector(s);
+ try{
+ const r=await fetch('releases.json',{cache:'no-store'});
+ if(!r.ok)return;
+ const data=await r.json(), id=new URLSearchParams(location.search).get('track')||data.default_track;
+ const t=data.tracks.find(x=>x.slug===id)||data.tracks.find(x=>x.slug===data.default_track);
+ if(!t||!t.audio)return;
+ const local=p=>{const u=new URL(p,location.href);if(u.origin!==location.origin)throw Error();return u.href};
+ const a=$('#sgAudio'), title='SALGIR — «'+t.title+'»';
+ if(a.src!==local(t.audio)){a.src=local(t.audio);a.load()}
+ document.title=title;
+ window.sgTrackTitle=title;
+ $('#sgTrackLabel').textContent='STUDIO PREVIEW · '+t.title;
+ const h=$('#music h3');if(h)h.textContent=title;
+ const img=$('#mobPlayerBox img');if(img&&t.cover){img.src=local(t.cover);img.alt=title}
+ const label=$('.mc-title');if(label)label.textContent=t.title;
+ if(t.slug!=='vlyubilsya-ya'){
+  $('#sgLyricsBox').textContent=t.lyrics||'';
+  $('#sgLyricsBtn').hidden=!t.lyrics;
+  const frame=$('#mcGoldFrame');if(frame)frame.remove();
+  const btn=$('#mcGoldBtn');if(btn){btn.setAttribute('aria-label',title);btn.onclick=()=>$('#sgPlayBtn').click()}
+ }
+ document.querySelectorAll('a.platform').forEach((el,i)=>{
+ const k=['yandex','vk','spotify','apple'][i];if(!k)return;
+ const link=t.links?.[k];if(/^https:\/\//i.test(link||''))el.href=link;
+ else if(t.slug!=='vlyubilsya-ya')el.style.display='none';
+ });
+ }catch(e){console.warn('SALGIR: каталог недоступен')}
+})();
+</script>
