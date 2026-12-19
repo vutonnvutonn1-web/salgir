@@ -242,4 +242,35 @@ el('minus').onclick=()=>zoom=Math.max(.8,zoom-.2);
 el('studio').onclick=()=>{zoom=1;focusCity(pins[0])};
 cvs.onpointercancel=cvs.onpointerup;
 refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);draw();
-</script></body></html>
+</script>
+<script id="sgStatsV1">
+(()=>{
+ const page="world",url="https://friday-gateway.salgir-studio.workers.dev/stats-v1";
+ if(location.origin!=='https://vutonnvutonn1-web.github.io'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ function count(metric){
+  try{fetch(url,{method:'POST',body:metric,keepalive:true,referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store'}).catch(()=>{})}catch{}
+ }
+ if(document.prerendering) document.addEventListener('prerenderingchange',()=>count(page),{once:true});
+ else count(page);
+ if(page==='vault')document.addEventListener('sg-vault',e=>count(e.detail?'unlock':'wrong'));
+ if(page!=='home')return;
+ document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[href]');if(!a)return;
+  const host=new URL(a.href,location.href).hostname;
+  const platform=[['yandex',/^music\.yandex\.(ru|com|kz|by)$/],['vk',/^(?:music\.|m\.|www\.)?vk\.(ru|com)$/],['apple',/^music\.apple\.com$/],['spotify',/^open\.spotify\.com$/]].find(([,re])=>re.test(host));
+  if(platform)count(platform[0]);
+ },true);
+ const a=document.getElementById('sgAudio');if(!a)return;
+ let active=false;
+ a.addEventListener('emptied',()=>{active=false});
+ a.addEventListener('playing',()=>{if(!active){active=true;count('play')}});
+ a.addEventListener('ended',()=>{
+  if(!active)return;
+  active=false;
+  let time=0;
+  for(let i=0;i<a.played.length;i++)time+=a.played.end(i)-a.played.start(i);
+  if(Number.isFinite(a.duration)&&a.duration>0&&time>=a.duration*.90)count('finish');
+ });
+})();
+</script>
+</body></html>
