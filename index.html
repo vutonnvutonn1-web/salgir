@@ -196,67 +196,10 @@ input[type="range"]::-webkit-slider-runnable-track {
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0c0b">
-<style id="salgir-portrait-fix">
-div:has(> img[src*="hero-portrait"]),
-figure:has(> img[src*="hero-portrait"]) {
-    background-color: #08080A !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    width: 100% !important;
-    height: 660px !important;
-    min-height: 660px !important;
-    max-height: 660px !important;
-    aspect-ratio: auto !important;
-    display: flex !important;
-    justify-content: flex-end !important;
-    align-items: flex-start !important;
-    overflow: hidden !important;
-}
-div:has(> img[src*="hero-portrait"])::before,
-div:has(> img[src*="hero-portrait"])::after,
-figure:has(> img[src*="hero-portrait"])::before,
-figure:has(> img[src*="hero-portrait"])::after,
-div:has(> img[src*="hero-portrait"]) > svg,
-figure:has(> img[src*="hero-portrait"]) > svg {
-    display: none !important;
-}
-img[src*="hero-portrait"] {
-    box-sizing: border-box !important;
-    width: auto !important;
-    max-width: none !important;
-    height: 705px !important;
-    min-height: 705px !important;
-    max-height: 705px !important;
-    padding: 0 !important;
-    margin: -80px 1% 0 auto !important;
-    object-fit: contain !important;
-    object-position: right top !important;
-    background-color: #08080A !important;
-    /* ???? ? ?????????? ?? 100% ??????, ? ??????? ???? ???? ??? ????? ???? ? ??? */
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 94%, transparent 100%) !important;
-    mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 94%, transparent 100%) !important;
-}
-@media (max-width: 900px) {
-    div:has(> img[src*="hero-portrait"]),
-    figure:has(> img[src*="hero-portrait"]) {
-        justify-content: center !important;
-        height: 540px !important;
-        min-height: 540px !important;
-        max-height: 540px !important;
-    }
-    img[src*="hero-portrait"] {
-        height: 580px !important;
-        min-height: 580px !important;
-        max-height: 580px !important;
-        margin: -58px auto 0 auto !important;
-        object-position: center top !important;
-    }
-}
-</style>
+
 <style>
 /* Сетка, просмотр, управление с клавиатуры */
-.wrap{width:min(1440px,100%);margin-inline:auto;padding-inline:clamp(16px,4.6vw,72px)}
+.wrap{width:100%;margin-inline:auto;padding-inline:clamp(16px,4.6vw,72px)}
 .heroCopy,.secHead>div,.story>div,#music .glass>*{min-width:0}
 #music .glass,#salgirLeadForm{grid-template-columns:minmax(0,1fr)}
 #sgStudioPlayer,#salgirLeadForm>*{min-width:0}
@@ -317,7 +260,32 @@ body:has(dialog[open]){overflow:hidden}
 #ymPhone summary{padding:12px 15px;cursor:pointer}
 @media(min-width:761px){#ymPhone{display:none}}
 </style>
-</head>
+<style id="salgir-05-control">
+body .wrap{width:100%;max-width:none;padding-inline:var(--pad05,0%)}
+.wrap .hero{min-height:clamp(400px,calc(100svh - 110px),900px)}
+.wrap .hero .heroCopy{width:55%;padding-block:36px 64px}
+.wrap .hero .art{position:absolute!important;inset:12px 0 auto auto!important;transform:none!important;margin:0!important;width:44%!important;height:calc(100% - 66px)!important;max-height:calc(100svh - 132px)!important;min-height:0!important;mask-image:none!important;background:transparent!important;display:flex!important;align-items:center;justify-content:flex-end;overflow:visible!important}
+.hero .art svg{display:none!important}
+.wrap .hero .art img#portrait{position:static;display:block;width:auto!important;height:auto!important;max-width:100%!important;min-height:0!important;max-height:100%!important;min-width:0!important;margin:0!important;object-fit:contain!important;object-position:center!important;mask-image:linear-gradient(to bottom,#000 89%,rgba(0,0,0,.92) 92%,rgba(0,0,0,.45) 97%,transparent 100%)!important;background:transparent!important;transform:none!important}
+@media(max-width:760px){
+body .wrap{padding-inline:14px}
+.wrap .hero .art{justify-content:center}
+.wrap .hero{display:block;min-height:0}
+.wrap .hero .art{position:relative!important;inset:auto!important;width:100%!important;height:min(54svh,115vw)!important;margin:12px auto 0!important}
+.wrap .hero .heroCopy{width:100%;padding:24px 0 56px}
+.wrap .hero h1{font-size:14vw}
+}
+/*layout05=[100,-7,2,111,0,0,106]*/
+:root{--pad05:0.0%}
+.wrap .hero::before{mask-image:linear-gradient(90deg,transparent,#000 6%,#000 82%,transparent)}
+.wrap .hero .art img#portrait{
+ transform:translate(-7vw,2svh) scale(1.11)!important;
+ mask-image:linear-gradient(to bottom,#000 89%,transparent 100%),linear-gradient(to right,transparent,#000 4%,#000 94%,transparent)!important;
+ mask-composite:intersect!important;
+}
+.wrap .hero{overflow:clip!important}
+@media(max-width:760px){.wrap .hero .art img#portrait{transform:translate(0vw,0svh) scale(1.06)!important}}
+</style></head>
 <body>
 <a class="skip action primary" href="#music">К плееру</a>
 <div class="wrap">
