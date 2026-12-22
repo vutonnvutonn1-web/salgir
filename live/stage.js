@@ -57,7 +57,7 @@ function drawSlot(c,i,x,y,w,h,arr){
  if(portrait.naturalWidth)fitImage(c,portrait,x,y,w,h)}
  else fitImage(c,!song.paused&&film.readyState>=2?film:still,x,y,w,h,'fill',i===2?0:100)
 }
-const published=/*SGR33*/[{"file":"cover.jpg?v=33","fit":"fill","pos":50},null,null,null];
+const published=/*SGR33*/[{"file":"show33-7eb5be507b41d4f98115.jpg","fit":"fill","pos":50,"alpha":false,"key":false,"pose":{"zoom":100,"x":0,"y":0,"trim":0,"halo":13}},{"file":"show33-38d967ebf7d1ea45c11a.mp4","fit":"fit","pos":50,"alpha":false,"key":false,"pose":{"zoom":100,"x":0,"y":0,"trim":0,"halo":13}},null,null];
 published.forEach(async(m,i)=>{if(!m)return;clips[i]=await media(i,m);redraw();if(i&&!song.paused)sync()});
 function screen(s,col){
  C.save();C.translate(s<0?-655:155,s<0?-66:-115);C.transform(1,s*.098,0,1,0,0);
