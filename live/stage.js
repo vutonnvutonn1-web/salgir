@@ -1,6 +1,6 @@
 (()=>{
 const main=stadium.parentNode,C=stadium.getContext('2d'),portrait=new Image(),still=new Image(),tau=2*Math.PI;
-portrait.src='artist.webp';still.src='poster.jpg';
+portrait.src='cover.jpg';still.src='poster.jpg';
 let active=true,mode=0,ac,fft,data,seed=217,last=-100,W,H,sky,crowd;
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 function switchTo(a){active=a;main.classList.toggle('arena',a);arenaBtn.setAttribute('aria-pressed',a);clipBtn.setAttribute('aria-pressed',!a);last=-100}
@@ -25,22 +25,18 @@ setup();addEventListener('resize',setup)
 const camera=new THREE.PerspectiveCamera(52,1,1,5000),point=new THREE.Vector3();
 function poly(points,fill){C.beginPath();for(let [x,y] of points)C.lineTo(x,y);C.closePath();C.fillStyle=fill;C.fill()}
 function beam(x,y,u,v,r,col,alpha){let g=C.createLinearGradient(x,y,u,v);g.addColorStop(0,col);g.addColorStop(1,col+'00');C.globalAlpha=alpha;poly([[x-3,y],[x+3,y],[u+r,v],[u-r,v]],g);C.globalAlpha=1}
-const slotsUI=document.getElementById('slots'),names=['Заставка','Центр','Слева','Справа'],notes=['Фото на центральном экране до начала песни.','Для силуэта выбери файл .sgr32.mp4 с ПК. Обычное видео появится на экране.','Один ролик на всю левую стену.','Один ролик на всю правую стену.'];
-let clips=[null,null,null,null],draft=[],sel=1,loading=false,explicit=false;
-const cut=layer(300,525),sampleCtx=sample.getContext('2d');
-const redraw=()=>{last=-1;if(sourcePanel.open)preview()};
-function release(x){if(!x)return;if(x.v.pause){x.v.pause();x.v.removeAttribute('src');x.v.load()}URL.revokeObjectURL(x.url)}
-function discard(a,b){for(const x of a)if(x&&!b.some(y=>y?.url===x.url))release(x)}
-async function loadFile(i,f,settings={}){
- const v=i?document.createElement('video'):new Image(),url=URL.createObjectURL(f);
+let clips=[null,null,null,null];
+const redraw=()=>last=-1;
+async function media(i,m){
+ if(!m)return null;
+ const v=i?document.createElement('video'):new Image();
  if(i){v.muted=true;v.playsInline=true;v.preload='auto'}
- if(i!==1&&/\.sgr32\.mp4$/i.test(f.name)){URL.revokeObjectURL(url);throw Error('Для этого файла выбери Центр.')}const x={pose:{zoom:100,x:0,y:0,halo:13,trim:0},fit:i===1?'fit':'fill',pos:50,start:0,key:false,...settings,f,url,v,alpha:i===1&&/\.sgr32\.mp4$/i.test(f.name)};
- try{await new Promise((ok,fail)=>{let timer=setTimeout(fail,18000);v[i?'onloadeddata':'onload']=()=>{clearTimeout(timer);ok()};v.onerror=()=>{clearTimeout(timer);fail()};v.src=url});
- if(i&&(!v.videoWidth||!Number.isFinite(v.duration)||v.duration<=0))throw Error();
- v.onseeked=redraw;v.onended=()=>{let m=clips.find(y=>y?.v===v);if(m&&!song.paused){v.currentTime=m.start;v.play().catch(()=>{})}};
- return x}catch(e){release(x);throw Error('Не удалось открыть файл. Попробуй '+(i?'MP4 H.264.':'JPG или PNG.'))}
+ try{await new Promise((ok,fail)=>{v[i?'onloadeddata':'onload']=ok;v.onerror=fail;v.src=m.file});
+ if(i){v.onseeked=redraw;v.loop=true}
+ return {...m,v,start:0}
+ }catch{return null}
 }
-function sync(){for(let x of clips.slice(1))if(x){let v=x.v;let target=x.start+song.currentTime%(v.duration-x.start);if(Math.abs(target-v.currentTime)>.08)v.currentTime=target;if(!song.paused)v.play().catch(()=>{statusLine.textContent='Браузер остановил видео. Нажми «Слушать» ещё раз.'})}redraw()}
+function sync(){for(let x of clips.slice(1))if(x){let v=x.v;let target=x.start+song.currentTime%(v.duration-x.start);if(Math.abs(target-v.currentTime)>.08)v.currentTime=target;if(!song.paused)v.play().catch(()=>{v.muted=true})}redraw()}
 song.addEventListener('play',sync);song.addEventListener('seeked',sync);
 song.addEventListener('pause',()=>{clips.slice(1).forEach(x=>x?.v.pause());redraw()});
 function fitImage(c,v,x,y,w,h,fit='fill',p=50){
@@ -58,47 +54,11 @@ function drawSlot(c,i,x,y,w,h,arr){
  if(q&&(!q.v.pause||q.v.readyState>=2)){fitImage(c,q.v,x,y,w,h,q.fit,q.pos);return}
  if(i<2){if(q&&i===1)return;if(i===1&&arr[0]){drawSlot(c,0,x,y,w,h,arr);return}
  glow(c,x+w*.25,y+h*.42,w*.7,blue,.65);glow(c,x+w*.8,y+h*.55,w*.65,pink,.6);
- if(portrait.naturalWidth)c.drawImage(portrait,x+w*.16,y-h*.13,w*.68,h*1.14)}
+ if(portrait.naturalWidth)fitImage(c,portrait,x,y,w,h)}
  else fitImage(c,!song.paused&&film.readyState>=2?film:still,x,y,w,h,'fill',i===2?0:100)
 }
-function preview(){
- const c=sampleCtx;c.clearRect(0,0,1040,294);
- for(let [i,x,y,w,h] of [[2,12,57,364,180],[sel===0?0:1,388,23,264,248],[3,664,57,364,180]]){
- drawSlot(c,i,x,y,w,h,draft);c.strokeStyle=i===sel?'#ff5093':'#444659';c.lineWidth=i===sel?5:2;c.strokeRect(x,y,w,h)}
-}
-function ui(){
- [...slotsUI.children].forEach((b,i)=>b.setAttribute('aria-pressed',sel===i));
- let q=draft[sel];slotHint.textContent=notes[sel]+' '+(q?q.f.name:'По умолчанию');
- options.hidden=!q;clearOne.disabled=!q;localFile.accept=sel?'video/*':'image/jpeg,image/png,image/webp';
- if(q){framing.value=q.fit;focusX.value=q.pos;posLabel.hidden=q.fit==='fit';keyLabel.hidden=sel!==1||q.alpha;
- let poseOn=sel===1&&(q.alpha||q.key);posePanel.hidden=!poseOn;framing.parentElement.hidden=poseOn;if(poseOn){posLabel.hidden=true;poseTitle.textContent=q.alpha?'AI · фон удалён на ПК':'Хромакей · только для зелёного фона';
- for(const name of Object.keys(q.pose)){let el=document.getElementById('pose_'+name),o=document.getElementById('out_'+name);el.value=q.pose[name];o.value=el.value;el.oninput=()=>{o.value=el.value;q.pose[name]=+el.value;preview()}}}
- keying.checked=q.key;timeLabel.hidden=!sel;offset.value=q.start;if(sel)offset.max=Math.max(0,Math.floor(q.v.duration*10-1)/10)}
- preview()
-}
-names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{sel=i;statusLine.textContent='';ui()};slotsUI.append(b)});
-sourceBtn.onclick=()=>{explicit=true;song.pause();draft=clips.map(x=>x?{...x,pose:{...x.pose}}:null);sourcePanel.showModal();ui()};
-sourcePanel.onclose=()=>{discard(draft,clips);draft=[];sync()};
-pick.onclick=()=>localFile.click();
-function busy(v){loading=v;for(let el of sourcePanel.querySelectorAll('button,input,select'))el.disabled=v}
-sourcePanel.oncancel=e=>{if(loading)e.preventDefault()};
-localFile.onchange=async()=>{let f=localFile.files[0];if(!f)return;localFile.value='';busy(true);statusLine.textContent='Открываю…';
- try{let x=await loadFile(sel,f);discard([draft[sel]],clips);draft[sel]=x;statusLine.textContent=''}catch(e){statusLine.textContent=e.message}finally{busy(false);ui()}};
-clearOne.onclick=()=>{discard([draft[sel]],clips);draft[sel]=null;ui()};
-resetAll.onclick=()=>{discard(draft,clips);draft=clips.map(()=>null);rememberScene.checked=false;ui()};
-framing.onchange=()=>{draft[sel].fit=framing.value;ui()};focusX.oninput=()=>{draft[sel].pos=+focusX.value;preview()};
-offset.onchange=()=>{let x=draft[sel];if(!offset.checkValidity())offset.value=x.start;x.v.currentTime=x.start=+offset.value};
-keying.onchange=()=>{draft[1].key=keying.checked;ui()};
-function db(action,items){return new Promise((ok,fail)=>{let r=indexedDB.open('salgir-live-31',1);r.onupgradeneeded=()=>r.result.createObjectStore('scene');r.onerror=fail;r.onsuccess=()=>{let d=r.result,t=d.transaction('scene',action==='get'?'readonly':'readwrite'),o=t.objectStore('scene'),a=action==='set'?o.put(items,'mix'):action==='get'?o.get('mix'):o.delete('mix');t.oncomplete=()=>{d.close();ok(a.result)};t.onabort=()=>{d.close();fail()}}})}
-let saved=false;
-applyTake.onclick=async()=>{
- if(loading)return;busy(true);
- try{if(rememberScene.checked){await db('set',draft.map(x=>x?{f:x.f,start:x.start,pos:x.pos,fit:x.fit,key:x.key,pose:x.pose}:null));saved=true}
- else if(saved){await db('delete');saved=false}}
- catch{statusLine.textContent='Браузер не сохранил изменения. Проверь свободное место или отключи сохранение.';busy(false);ui();return}
- busy(false);discard(clips,draft);clips=draft;statusLine.textContent='';sourcePanel.close();switchTo(true);song.currentTime=0;sync()
-};
-db('get').then(async items=>{if(!items)return;saved=true;rememberScene.checked=true;let a=await Promise.all(items.map((x,i)=>x?loadFile(i,x.f,x).catch(()=>null):null));if(explicit)discard(a,[]);else{clips=a;sync()}}).catch(()=>{});
+const published=/*SGR33*/[{"file":"cover.jpg?v=33","fit":"fill","pos":50},null,null,null];
+published.forEach(async(m,i)=>{if(!m)return;clips[i]=await media(i,m);redraw();if(i&&!song.paused)sync()});
 function screen(s,col){
  C.save();C.translate(s<0?-655:155,s<0?-66:-115);C.transform(1,s*.098,0,1,0,0);
  C.fillStyle='#050514';C.fillRect(-6,-6,512,202);drawSlot(C,s<0?2:3,0,0,500,190,clips);
@@ -182,7 +142,7 @@ for(let s of [-1,1]){let col=s<0?ice:pink;line(C,s*141,-182,s*141,124,col,3);C.g
 for(let i=0;i<7;i++){let x=s*(641-i*4);line(C,x,143,s*(890+75*i),-195+44*i+Math.sin(t)*40,col,1.3)}
 C.globalCompositeOperation='source-over'}
 glow(C,0,146,116,'#ffc6eb',.87);poly([[-86,128],[86,128],[132,242],[-132,242]],'#161223');for(let s of [-1,1])line(C,s*85,129,s*133,242,'#ffeaff',3)
-if(!hasTake&&!clips[0]){C.save();C.translate(0,193);C.rotate(Math.sin(t*5.236)*.024);C.lineCap='round';let black='#060512';dot(C,0,-88,9,black);poly([[-14,-75],[-4,-81],[9,-79],[16,-71],[14,-41],[-15,-41]],black);
+if(!hasTake&&!published[0]){C.save();C.translate(0,193);C.rotate(Math.sin(t*5.236)*.024);C.lineCap='round';let black='#060512';dot(C,0,-88,9,black);poly([[-14,-75],[-4,-81],[9,-79],[16,-71],[14,-41],[-15,-41]],black);
 for(let s of [-1,1]){line(C,s*6,-45,s*13,-4,black,11);line(C,s*12,-3,s*18,-3,black,6)}
 line(C,-11,-70,-22,-48,black,8);line(C,-22,-48,-25,-39,black,7);line(C,12,-70,24,-63,black,9);line(C,24,-63,11,-85,black,7);line(C,7,-85,23,-81,black,4);C.restore()
 }
