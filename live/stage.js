@@ -25,30 +25,85 @@ setup();addEventListener('resize',setup)
 const camera=new THREE.PerspectiveCamera(52,1,1,5000),point=new THREE.Vector3();
 function poly(points,fill){C.beginPath();for(let [x,y] of points)C.lineTo(x,y);C.closePath();C.fillStyle=fill;C.fill()}
 function beam(x,y,u,v,r,col,alpha){let g=C.createLinearGradient(x,y,u,v);g.addColorStop(0,col);g.addColorStop(1,col+'00');C.globalAlpha=alpha;poly([[x-3,y],[x+3,y],[u+r,v],[u-r,v]],g);C.globalAlpha=1}
-function screen(x,y,w,h,ang,col){C.save();C.translate(x,y);C.transform(1,ang,0,1,0,0);C.fillStyle='#060510';C.fillRect(-6,-6,w+12,h+12);let f=!song.paused&&film.readyState>=2?film:still;if(f.width||f.videoWidth){let sw=f.videoWidth||f.width,sh=f.videoHeight||f.height,k=Math.min(sw,sh*w/h);C.drawImage(f,(sw-k)*(x<0?.29:.77),0,k,sh,0,0,w,h)}C.fillStyle='#03031155';for(let i=0;i<h;i+=3)C.fillRect(0,i,w,1);line(C,0,h,w,h,col,3);C.restore()}
-let sourceURL='',using=false,shift=0,keyed=false;
-const cut=layer(240,420);
-sourceBtn.onclick=()=>{song.pause();sourcePanel.showModal()};
-pick.onclick=()=>localFile.click();
-function resetTake(){
- using=false;take.pause();take.removeAttribute('src');take.load();if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL='';settings.hidden=true;take.style.display='none';sourceBtn.lastChild.textContent='Моё видео';notice.textContent='Выбери запись выступления.';last=-1
+const slotsUI=document.getElementById('slots'),names=['Заставка','Центр','Слева','Справа'],notes=['Фото на центральном экране до начала песни.','Видео заменит заставку во время песни.','Один ролик на всю левую стену.','Один ролик на всю правую стену.'];
+let clips=[null,null,null,null],draft=[],sel=1,loading=false,explicit=false;
+const cut=layer(300,525),sampleCtx=sample.getContext('2d');
+const redraw=()=>{last=-1;if(sourcePanel.open)preview()};
+function release(x){if(!x)return;if(x.v.pause){x.v.pause();x.v.removeAttribute('src');x.v.load()}URL.revokeObjectURL(x.url)}
+function discard(a,b){for(const x of a)if(x&&!b.some(y=>y?.url===x.url))release(x)}
+async function loadFile(i,f,settings={}){
+ const v=i?document.createElement('video'):new Image(),url=URL.createObjectURL(f);
+ if(i){v.muted=true;v.playsInline=true;v.preload='auto'}
+ const x={fit:i===1?'fit':'fill',pos:50,start:0,key:false,...settings,f,url,v};
+ try{await new Promise((ok,fail)=>{let timer=setTimeout(fail,18000);v[i?'onloadeddata':'onload']=()=>{clearTimeout(timer);ok()};v.onerror=()=>{clearTimeout(timer);fail()};v.src=url});
+ if(i&&(!v.videoWidth||!Number.isFinite(v.duration)||v.duration<=0))throw Error();
+ v.onseeked=redraw;v.onended=()=>{let m=clips.find(y=>y?.v===v);if(m&&!song.paused){v.currentTime=m.start;v.play().catch(()=>{})}};
+ return x}catch(e){release(x);throw Error('Не удалось открыть файл. Попробуй '+(i?'MP4 H.264.':'JPG или PNG.'))}
 }
-removeTake.onclick=()=>{resetTake();sourcePanel.close()};
-localFile.onchange=()=>{
- const f=localFile.files[0];if(!f)return;resetTake();localFile.value='';offset.value=0;keying.checked=false;
- notice.textContent='Открываю запись…';take.muted=true;take.src=sourceURL=URL.createObjectURL(f);take.load()
+function sync(){for(let x of clips.slice(1))if(x){let v=x.v;let target=x.start+song.currentTime%(v.duration-x.start);if(Math.abs(target-v.currentTime)>.08)v.currentTime=target;if(!song.paused)v.play().catch(()=>{statusLine.textContent='Браузер остановил видео. Нажми «Слушать» ещё раз.'})}redraw()}
+song.addEventListener('play',sync);song.addEventListener('seeked',sync);
+song.addEventListener('pause',()=>{clips.slice(1).forEach(x=>x?.v.pause());redraw()});
+function fitImage(c,v,x,y,w,h,fit='fill',p=50){
+ let sw=v.videoWidth||v.naturalWidth,sh=v.videoHeight||v.naturalHeight;if(!sw||!sh||v.readyState<2)return;
+ let a=Math.max(w/sw,h/sh),b=Math.min(w/sw,h/sh);
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ if(fit==='fit'){let g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#112043');g.addColorStop(1,'#340b27');c.fillStyle=g;c.fillRect(x,y,w,h);c.globalAlpha=0}
+ c.drawImage(v,x+(w-a*sw)*p/100,y+(h-a*sh)*p/100,sw*a,sh*a);
+ if(fit==='fit'){c.globalAlpha=1;c.fillStyle='#08091c85';c.fillRect(x,y,w,h);c.drawImage(v,x+(w-b*sw)/2,y+(h-b*sh)/2,sw*b,sh*b)}
+ c.restore()
+}
+function drawSlot(c,i,x,y,w,h,arr){
+ const q=arr[i];c.fillStyle='#090a18';c.fillRect(x,y,w,h);
+ if(q&&(!q.v.pause||q.v.readyState>=2)){fitImage(c,q.v,x,y,w,h,q.fit,q.pos);return}
+ if(i<2){if(q&&i===1)return;if(i===1&&arr[0]){drawSlot(c,0,x,y,w,h,arr);return}
+ glow(c,x+w*.25,y+h*.42,w*.7,blue,.65);glow(c,x+w*.8,y+h*.55,w*.65,pink,.6);
+ if(portrait.naturalWidth)c.drawImage(portrait,x+w*.16,y-h*.13,w*.68,h*1.14)}
+ else fitImage(c,!song.paused&&film.readyState>=2?film:still,x,y,w,h,'fill',i===2?0:100)
+}
+function preview(){
+ const c=sampleCtx;c.clearRect(0,0,1040,294);
+ for(let [i,x,y,w,h] of [[2,12,57,364,180],[sel===0?0:1,388,23,264,248],[3,664,57,364,180]]){
+ drawSlot(c,i,x,y,w,h,draft);c.strokeStyle=i===sel?'#ff5093':'#444659';c.lineWidth=i===sel?5:2;c.strokeRect(x,y,w,h)}
+}
+function ui(){
+ [...slotsUI.children].forEach((b,i)=>b.setAttribute('aria-pressed',sel===i));
+ let q=draft[sel];slotHint.textContent=notes[sel]+' '+(q?q.f.name:'По умолчанию');
+ options.hidden=!q;clearOne.disabled=!q;localFile.accept=sel?'video/*':'image/jpeg,image/png,image/webp';
+ if(q){framing.value=q.fit;focusX.value=q.pos;posLabel.hidden=q.fit==='fit';keyLabel.hidden=sel!==1;keying.checked=q.key;timeLabel.hidden=!sel;offset.value=q.start;if(sel)offset.max=Math.max(0,Math.floor(q.v.duration*10-1)/10)}
+ preview()
+}
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{sel=i;statusLine.textContent='';ui()};slotsUI.append(b)});
+sourceBtn.onclick=()=>{explicit=true;song.pause();draft=clips.map(x=>x?{...x}:null);sourcePanel.showModal();ui()};
+sourcePanel.onclose=()=>{discard(draft,clips);draft=[];sync()};
+pick.onclick=()=>localFile.click();
+function busy(v){loading=v;for(let el of sourcePanel.querySelectorAll('button,input,select'))el.disabled=v}
+sourcePanel.oncancel=e=>{if(loading)e.preventDefault()};
+localFile.onchange=async()=>{let f=localFile.files[0];if(!f)return;localFile.value='';busy(true);statusLine.textContent='Открываю…';
+ try{let x=await loadFile(sel,f);discard([draft[sel]],clips);draft[sel]=x;statusLine.textContent=''}catch(e){statusLine.textContent=e.message}finally{busy(false);ui()}};
+clearOne.onclick=()=>{discard([draft[sel]],clips);draft[sel]=null;ui()};
+resetAll.onclick=()=>{discard(draft,clips);draft=clips.map(()=>null);rememberScene.checked=false;ui()};
+framing.onchange=()=>{draft[sel].fit=framing.value;ui()};focusX.oninput=()=>{draft[sel].pos=+focusX.value;preview()};
+offset.onchange=()=>{let x=draft[sel];if(!offset.checkValidity())offset.value=x.start;x.v.currentTime=x.start=+offset.value};
+keying.onchange=()=>draft[1].key=keying.checked;
+function db(action,items){return new Promise((ok,fail)=>{let r=indexedDB.open('salgir-live-31',1);r.onupgradeneeded=()=>r.result.createObjectStore('scene');r.onerror=fail;r.onsuccess=()=>{let d=r.result,t=d.transaction('scene',action==='get'?'readonly':'readwrite'),o=t.objectStore('scene'),a=action==='set'?o.put(items,'mix'):action==='get'?o.get('mix'):o.delete('mix');t.oncomplete=()=>{d.close();ok(a.result)};t.onabort=()=>{d.close();fail()}}})}
+let saved=false;
+applyTake.onclick=async()=>{
+ if(loading)return;busy(true);
+ try{if(rememberScene.checked){await db('set',draft.map(x=>x?{f:x.f,start:x.start,pos:x.pos,fit:x.fit,key:x.key}:null));saved=true}
+ else if(saved){await db('delete');saved=false}}
+ catch{statusLine.textContent='Браузер не сохранил изменения. Проверь свободное место или отключи сохранение.';busy(false);ui();return}
+ busy(false);discard(clips,draft);clips=draft;statusLine.textContent='';sourcePanel.close();switchTo(true);song.currentTime=0;sync()
 };
-take.onerror=()=>{if(sourceURL){resetTake();notice.textContent='Видео не открылось. Попробуй MP4 с кодеком H.264.'}};
-take.onloadeddata=()=>{if(!sourceURL)return;settings.hidden=false;take.style.display='block';offset.max=Math.max(0,Math.floor(take.duration*10-1)/10);notice.textContent='Длительность '+take.duration.toFixed(1)+' с. Короткая запись повторяется.';last=-1};
-offset.oninput=()=>{if(offset.checkValidity())take.currentTime=+offset.value};
-function syncTake(){if(!using||!take.duration)return;let len=take.duration-shift;take.currentTime=shift+song.currentTime%len;if(!song.paused)take.play().catch(()=>{using=false;sourceBtn.lastChild.textContent='Повторить'})}
-applyTake.onclick=()=>{if(!offset.reportValidity())return;shift=+offset.value;keyed=keying.checked;using=true;sourceBtn.lastChild.textContent='Моя запись';switchTo(true);sourcePanel.close();song.currentTime=0;syncTake();song.play().catch(()=>{})};
-song.addEventListener('play',syncTake);song.addEventListener('seeked',syncTake);song.addEventListener('pause',()=>take.pause());take.onended=syncTake;take.onseeked=()=>last=-1;
-function perform(){
- let w=take.videoWidth,h=take.videoHeight;if(!w||!h)return;
- let a=Math.min(240/w,420/h),b=cut.canvas;cut.clearRect(0,0,240,420);cut.drawImage(take,(240-w*a)/2,420-h*a,w*a,h*a);
- if(keyed){let im=cut.getImageData(0,0,240,420),p=im.data;for(let i=0;i<p.length;i+=4){let d=p[i+1]-Math.max(p[i],p[i+2]);if(d>14){p[i+3]*=Math.max(0,1-(d-14)/50);p[i+1]-=d*.8}}cut.putImageData(im,0,0);C.drawImage(b,-65,-29,130,227)}
- else{let z=Math.min(278/w,261/h);C.fillStyle='black';C.fillRect(-140,-132,280,262);C.drawImage(take,-w*z/2,-1-h*z/2,w*z,h*z)}
+db('get').then(async items=>{if(!items)return;saved=true;rememberScene.checked=true;let a=await Promise.all(items.map((x,i)=>x?loadFile(i,x.f,x).catch(()=>null):null));if(explicit)discard(a,[]);else{clips=a;sync()}}).catch(()=>{});
+function screen(s,col){
+ C.save();C.translate(s<0?-655:155,s<0?-66:-115);C.transform(1,s*.098,0,1,0,0);
+ C.fillStyle='#050514';C.fillRect(-6,-6,512,202);drawSlot(C,s<0?2:3,0,0,500,190,clips);
+ C.fillStyle='#03031035';for(let i=0;i<190;i+=3)C.fillRect(0,i,500,1);
+ line(C,0,190,500,190,col,3);C.restore()
+}
+function keyedTake(v){
+ let a=Math.min(300/v.videoWidth,525/v.videoHeight);cut.clearRect(0,0,300,525);cut.drawImage(v,(300-v.videoWidth*a)/2,525-v.videoHeight*a,v.videoWidth*a,v.videoHeight*a);
+ let im=cut.getImageData(0,0,300,525),p=im.data;for(let i=0;i<p.length;i+=4){let d=p[i+1]-Math.max(p[i],p[i+2]);if(d>14){p[i+3]*=Math.max(0,1-(d-14)/50);p[i+1]-=d*.8}}cut.putImageData(im,0,0);C.drawImage(cut.canvas,-65,-29,130,227)
 }
 function cloudTexture(){
  let a=layer(256,256),b=layer(256,256);seed=12;
@@ -94,18 +149,20 @@ poly([[-610,118],[610,118],[705,242],[-705,242]],'#090818');
 for(let j=0;j<20;j++){let x=(j-9.5)*57;beam(x,126,x*1.14,238,28,x<0?blue:pink,.28+mid*.28)}
 for(let i=0;i<4;i++)line(C,-600-i*19,148+i*21,600+i*19,148+i*21,i%2?pink:blue,3)
 for(let s of [-1,1]){let col=s<0?ice:pink;
-rig(s,col,motion,mid);for(let i=0;i<3;i++){let x=s*(160+171*i);screen(x-(s<0?154:0),-114+i*18,154,229-i*17,s*.105,col)}
+rig(s,col,motion,mid);screen(s,col);
 for(let i=0;i<22;i++){let x=s*(152+i*24),y=-131+i*2.55;line(C,x,y,x+s*24,y+3,'#666689',2);line(C,x,y,x+s*24,y+16,'#383646',3);dot(C,x,y+12,3,'white');glow(C,x,y+12,17,col)}
 }
 C.fillStyle='#070317';C.fillRect(-141,-182,282,312);glow(C,-52,-36,189,blue,.82);glow(C,62,-36,183,pink,.78)
-const hasTake=using&&take.readyState>=2;if(hasTake&&!keyed)perform();else if(portrait.naturalWidth)C.drawImage(portrait,-97,-164,194,291);
+const hasTake=!!clips[1],playing=hasTake&&(!song.paused||t>0)&&!song.ended;
+if(playing&&clips[1].key){glow(C,0,0,142,'#6457ce',.5)}
+else drawSlot(C,playing?1:0,-140,-132,280,260,clips);
 C.fillStyle='#06051b44';for(let y=-180;y<126;y+=3)C.fillRect(-140,y,280,1);
 C.fillStyle='white';C.textAlign='center';C.font='900 48px Arial';C.fillText('S A L G I R',0,-137);
 for(let s of [-1,1]){let col=s<0?ice:pink;line(C,s*141,-182,s*141,124,col,3);C.globalCompositeOperation='lighter';for(let i=0;i<6;i++){let x=s*(170+i*80),u=s*(40+i*100+Math.cos(i+t*.9)*145);beam(x,135,u,-290,36,col,.16+high*.46);glow(C,x,135,53,col,.8);dot(C,x,135,5,'white')}
-for(let i=0;i<7;i++){let x=s*(565-i*4);line(C,x,143,s*(890+75*i),-195+44*i+Math.sin(t)*40,col,1.3)}
+for(let i=0;i<7;i++){let x=s*(641-i*4);line(C,x,143,s*(890+75*i),-195+44*i+Math.sin(t)*40,col,1.3)}
 C.globalCompositeOperation='source-over'}
 glow(C,0,146,116,'#ffc6eb',.87);poly([[-86,128],[86,128],[132,242],[-132,242]],'#161223');for(let s of [-1,1])line(C,s*85,129,s*133,242,'#ffeaff',3)
-if(hasTake){if(keyed)perform()}else{C.save();C.translate(0,193);C.rotate(Math.sin(t*5.236)*.024);C.lineCap='round';let black='#060512';dot(C,0,-88,9,black);poly([[-14,-75],[-4,-81],[9,-79],[16,-71],[14,-41],[-15,-41]],black);
+if(playing&&clips[1].key&&clips[1].v.readyState>=2)keyedTake(clips[1].v);else if(!hasTake&&!clips[0]){C.save();C.translate(0,193);C.rotate(Math.sin(t*5.236)*.024);C.lineCap='round';let black='#060512';dot(C,0,-88,9,black);poly([[-14,-75],[-4,-81],[9,-79],[16,-71],[14,-41],[-15,-41]],black);
 for(let s of [-1,1]){line(C,s*6,-45,s*13,-4,black,11);line(C,s*12,-3,s*18,-3,black,6)}
 line(C,-11,-70,-22,-48,black,8);line(C,-22,-48,-25,-39,black,7);line(C,12,-70,24,-63,black,9);line(C,24,-63,11,-85,black,7);line(C,7,-85,23,-81,black,4);C.restore()
 }
