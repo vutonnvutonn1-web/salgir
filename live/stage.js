@@ -15,7 +15,7 @@ let peaks=show.levels||basePeaks;const $=s=>document.querySelector(s),ctx=fx.get
 function size(){for(let c of [bar,fx]){c.width=c.clientWidth*2;c.height=c.clientHeight*2}}
 size();onresize=size;
 function state(){play.innerHTML=song.paused?'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M6 4L20 12L6 20Z"/></svg>'+(song.ended?'Ещё раз':'Слушать'):icon('M8 5V19M16 5V19')+'Пауза';mute.innerHTML=icon('M3 9H7L12 4V20L7 15H3Z '+(song.muted?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19'))}
-state();film.playbackRate=.72;
+state();film.playbackRate=1;
 song.onpause=()=>{film.pause();state()};song.onplay=()=>{film.play().catch(()=>{});state()};song.onended=state;
 song.addEventListener('waiting',()=>{if(!song.paused)play.textContent='Загрузка…'});
 song.addEventListener('playing',state);
@@ -63,7 +63,7 @@ function sgRun(){
 function sgSource(src,force=false){
  if(!force&&film.getAttribute('src')===src)return;
  sgTarget=src;sgLast=-1;sgWhen=performance.now();sgMessage('');
- film.preload='auto';if(film.getAttribute('src')===src)film.load();else film.src=src;film.playbackRate=.72;
+ film.preload='auto';if(film.getAttribute('src')===src)film.load();else film.src=src;film.playbackRate=1;
  sgRun();
 }
 function sgRecovery(){
@@ -74,7 +74,7 @@ function sgRecovery(){
 }
 sgNotice.onclick=()=>{sgRetry=0;sgSource(active?sgLight:sgFull,true)};
 film.addEventListener('error',()=>{if(!song.paused)sgRecovery()});
-film.addEventListener('loadedmetadata',()=>{film.playbackRate=.72});
+film.addEventListener('loadedmetadata',()=>{film.playbackRate=1});
 film.addEventListener('playing',()=>{sgWhen=performance.now();sgMessage('');redraw()});
 film.addEventListener('loadeddata',()=>{redraw();sgRun()});
 song.addEventListener('playing',()=>{sgWhen=performance.now();sgRun()});
