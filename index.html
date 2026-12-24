@@ -589,7 +589,7 @@ body .wrap{padding-inline:14px}
   if(u.origin!==location.origin||!['https:','http:'].includes(u.protocol))throw Error('Путь вне сайта');
   return u.href;
  };
- function stopFilm(){
+ function stopFilm(){delete document.getElementById('filmText').dataset.sg;
   const v=frame.querySelector('video');
   if(v){v.onerror=null;v.pause();v.removeAttribute('src');v.load()}
   frame.replaceChildren();
@@ -605,11 +605,26 @@ body .wrap{padding-inline:14px}
   const poster=()=>{frame.className='poster '+card.dataset.skin};
   const failed=()=>{stopFilm();poster();desc.textContent='Видео сейчас недоступно. Открыта заставка.'};
   poster();
-  if(!v?.src)return;
+  if(!v?.src){
+ if(!selection){desc.textContent='Загружаем каталог… ';const refresh=document.createElement('button');refresh.type='button';refresh.textContent='Повторить';refresh.onclick=()=>catalog();desc.append(refresh)}
+ return
+ }
   try{
    const url=local(v.src);
    const video=document.createElement('video');video.controls=true;video.playsInline=true;
-   video.preload='metadata';video.setAttribute('aria-label',title);
+      video.preload='auto';
+   let sgStall=0;
+   const sgClear=()=>{clearTimeout(sgStall);if(frame.contains(video)&&desc.dataset.sg){desc.textContent=desc.dataset.prev||'';delete desc.dataset.sg}};
+   const sgWait=()=>{clearTimeout(sgStall);sgStall=setTimeout(()=>{
+     if(!frame.contains(video)||video.paused||video.readyState>=3)return;
+     if(!desc.dataset.sg)desc.dataset.prev=desc.textContent;
+     desc.dataset.sg='1';desc.textContent='Видео загружается… ';
+     const btn=document.createElement('button');btn.type='button';btn.textContent='Повторить';
+     btn.onclick=()=>{sgClear();video.load();video.play().catch(()=>{})};desc.append(btn);
+   },4000)};
+   video.addEventListener('waiting',sgWait);video.addEventListener('stalled',sgWait);
+   for(const name of ['playing','canplay','pause'])video.addEventListener(name,sgClear);
+video.setAttribute('aria-label',title);
    video.onerror=failed;video.onplay=()=>$('#sgAudio').pause();
    frame.className='media';frame.append(video);video.src=url;
   }catch{failed()}
@@ -760,6 +775,23 @@ body .wrap{padding-inline:14px}
   if(Number.isFinite(a.duration)&&a.duration>0&&time>=a.duration*.90)count('finish');
  });
 })();
+</script>
+<script>
+(()=>{
+ if(location.origin!=='https://vutonnvutonn1-web.github.io'||!location.pathname.startsWith('/salgir/')||!('serviceWorker' in navigator))return;
+ const root='/salgir/',url=root+'sg-public-v31.js';
+ async function init(){
+  const existing=await navigator.serviceWorker.getRegistration(root);
+  if(existing&&existing.scope===location.origin+root&&[existing.active,existing.installing,existing.waiting].some(w=>w&&w.scriptURL!==location.origin+url))return;
+  await navigator.serviceWorker.register(url,{scope:root,updateViaCache:'none'});
+  if(!navigator.serviceWorker.controller){
+   await Promise.race([new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true})),new Promise(res=>setTimeout(res,4500))]);
+   if(navigator.serviceWorker.controller&&!navigator.connection?.saveData){ for(const path of [location.pathname,document.querySelector('script[src*="stage.js?v="]')?.src].filter(Boolean))fetch(path,{cache:"force-cache"}).then(r=>r.text()).catch(()=>{}); }
+  }
+ }
+ setTimeout(()=>init().catch(()=>{}),350);
+})();
+
 </script>
 <!-- SALGIR SPEED 1.0 -->
 <style>.lab-card:active,.lab-card.sg-opening{outline:2px solid currentColor;opacity:.78;transition:none!important}</style>
