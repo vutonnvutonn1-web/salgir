@@ -761,5 +761,31 @@ body .wrap{padding-inline:14px}
  });
 })();
 </script>
+<!-- SALGIR SPEED 1.0 -->
+<style>.lab-card:active,.lab-card.sg-opening{outline:2px solid currentColor;opacity:.78;transition:none!important}</style>
+<script>
+(()=>{
+ const seen=new Set(), links=document.querySelectorAll('a.lab-card[href]');
+ for(const a of links){
+  const u=new URL(a.href);
+  if(u.origin!==location.origin||u.protocol!=='https:'||!/(live|room|world|stem|vault)\/$/.test(u.pathname))continue;
+  let timer;
+  function warm(){
+   const c=navigator.connection;
+   if(c?.saveData||/2g/.test(c?.effectiveType)||seen.has(u.href)||seen.size>=2)return;
+   seen.add(u.href);
+   const l=document.createElement('link');l.rel='prefetch';l.as='document';l.href=u.href;document.head.append(l);
+  }
+  a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')timer=setTimeout(warm,150)});
+  a.addEventListener('pointerleave',()=>clearTimeout(timer));
+  a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))warm()});
+  a.addEventListener('click',e=>{
+   if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;
+   a.classList.add('sg-opening');setTimeout(()=>a.classList.remove('sg-opening'),4000);
+  });
+ }
+ addEventListener('pageshow',()=>links.forEach(a=>a.classList.remove('sg-opening')));
+})();
+</script>
 </body>
 </html>
