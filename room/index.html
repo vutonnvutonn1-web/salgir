@@ -53,17 +53,13 @@ body{background:#070709 !important;color:#e6e8ed !important;}
 <div class="stage"><div class="vinyl" id="disc"><img src="../cover.jpg?v=9" alt="Cover"></div><div class="spindle"></div><div class="arm" id="arm"></div></div>
 <div id="rTime" style="font-size:11px;letter-spacing:.14em;color:var(--gold);margin-bottom:6px;">00:00 / 00:45</div><div class="btns"><button class="play" id="pBtn" type="button">&#9654;&#xFE0E;</button><button class="crackle" id="cBtn" type="button">Шум винила: ВЫКЛ</button></div></div>
 <div style="font-size:11px;color:var(--muted);">SALGIR ANALOG ENGINE · 2026</div>
-<audio id="aud" loop playsinline src="../audio/vlyubilsya-ya.mp3"></audio>
+<audio preload="none" id="aud" loop playsinline src="../audio/vlyubilsya-ya.mp3"></audio>
 <script>
 const aud = document.getElementById('aud'), pBtn = document.getElementById('pBtn'), cBtn = document.getElementById('cBtn'), disc = document.getElementById('disc'), arm = document.getElementById('arm'), rt = document.getElementById('rTime');
 let actx = null, cGain = null, cOn = false;
 const fmt = s => !isFinite(s) ? '00:00' : String(Math.floor(s/60)).padStart(2,'0') + ':' + String(Math.floor(s%60)).padStart(2,'0');
 
-// Загружаем трек целиком в память (Blob), чтобы стриминг с GitHub Pages никогда не обрывался
-fetch('../audio/vlyubilsya-ya.mp3')
-  .then(r => r.blob())
-  .then(b => { aud.src = URL.createObjectURL(b); aud.load(); })
-  .catch(() => {});
+
 
 function syncCrackle(){
   if(!cGain || !actx) return;
