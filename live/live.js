@@ -25,3 +25,5 @@ function float(){let e=document.createElement('div');e.className='fly';e.textCon
 async function act(type,value){if(shared){try{let res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,type,value})});if(!res.ok)throw Error();let next=await res.json();if(next.likes>s.likes&&type!=='init')float();s=next}catch{mode.textContent='Нет связи с залом. Повтори позже.';return false}}else{if(type==='like'){s.likes++;float()}if(type==='msg'){s.messages.push([uid,value]);s.messages=s.messages.slice(-50)}if(type==='vote')s.votes[uid]=value;localStorage.sgr1=JSON.stringify(s)}draw();return true}
 heart.onclick=()=>act('like');$('form').onsubmit=async e=>{e.preventDefault();let m=msg.value.trim();if(m&&await act('msg',m))msg.value=''};
 if(shared){act('init');setInterval(()=>act('sync'),2000)}else{draw();onstorage=e=>{if(e.key==='sgr1'&&e.newValue){s=JSON.parse(e.newValue);draw()}}}
+
+document.addEventListener('click',()=>{if(!song.paused&&film.paused)film.play().catch(()=>{})});
